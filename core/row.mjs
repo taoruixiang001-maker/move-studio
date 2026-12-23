@@ -1,0 +1,167 @@
+// Experimental side-view proxy. Coordinates are upright, unmirrored pixels.
+// Angles are degrees. No inference about the other arm or the muscles involved.
+const degrees = radians => radians * 180 / Math.PI
+const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y)
+
+function measure(frame) {
+  const {width:w,height:h,people,orientation='upright',mirrored=false} = frame
+  if (orientation !== 'upright' || mirrored !== false) return {error:'请检查相机方向'}
+  if (![w,h].every(n => Number.isFinite(n) && n > 0)) return {error:'请检查相机画面'}
+  if (!Array.isArray(people) || people.length !== 1) return {error:'请保持一个人侧身入镜'}
+  const p = people[0]?.joints ?? {}
+  const visible = j => Number.isFinite(j?.confidence) && j.confidence > .55 && j.confidence <= 1 &&
+    Number.isFinite(j.x) && Number.isFinite(j.y) &&
+    j.x > .018*w && j.x < .982*w && j.y > .015*h && j.y < .985*h
+
+  // In profile the forward lean identifies the camera-facing anatomical side.
+  // Never replace an occluded near arm with a clearer far arm.
+  const candidates = ['left','right'].filter(side =>
+    visible(p[side+'Shoulder']) && visible(p[side+'Hip']))
+  if (!candidates.length) return {error:'请露出靠近手机一侧的肩和髋'}
+  const directions = candidates.map(side => Math.sign(p[side+'Shoulder'].x-p[side+'Hip'].x))
+  const dir = directions[0]
+  const side = dir > 0 ? 'right' : 'left'
+  if (!dir || !directions.every(d => d === dir) || !candidates.includes(side))
+    return {error:'请侧面对着手机，回到俯身起始位'}
+  const s=p[side+'Shoulder'], hip=p[side+'Hip'], e=p[side+'Elbow'], wrist=p[side+'Wrist']
+  const length = distance(s,hip)
+  const torsoAngle = degrees(Math.atan2(Math.abs(s.x-hip.x),hip.y-s.y))
+  if (length < .145*h) return {error:'请靠近手机一点，让肩、肘、手腕和髋都入镜'}
+  if (torsoAngle < 35 || torsoAngle > 92)
+    return {error:'请调整距离，让手机从侧面拍到俯身起始位'}
+  for (const part of ['Shoulder','Hip']) {
+    const a=p['left'+part], b=p['right'+part]
+    if (visible(a) && visible(b) && distance(a,b) > .38*length)
+      return {error:'请让手机从身体正侧面拍摄'}
+  }
+  if (Number.isFinite(wrist?.y) && wrist.y >= .985*h)
+    return {error:'请后退一点，让近侧手腕完整入镜'}
+  if (!visible(e) || !visible(wrist)) return {error:'请露出靠近手机一侧的肘和手腕'}
+  const upper=distance(s,e), lower=distance(e,wrist)
+  if (![upper,lower].every(n => n > .24*length && n < .95*length))
+    return {error:'暂时看不清近侧手臂，请重新站位'}
+  const arm = degrees(Math.atan2(dir*(s.x-e.x),e.y-s.y))
+  const forearm = degrees(Math.atan2(dir*(e.x-wrist.x),wrist.y-e.y))
+  const bend = Math.abs(arm-forearm)
+  const elbowAngle = Math.abs(180-bend)
+  return {side,torsoAngle,elbowAngle,s,hip,length,upper,lower,arm,forearm,
+    wristDrop:wrist.y-s.y, relative:arm-torsoAngle}
+}
+
+function stable(m,base) {
+  return m.side === base.side && Math.abs(m.torsoAngle-base.torsoAngle) <= 12 &&
+    distance(m.hip,base.hip) <= .18*base.length && distance(m.s,base.s) <= .24*base.length &&
+    Math.abs(m.length/base.length-1) <= .18 &&
+    Math.abs(m.upper/base.upper-1) <= .3 && Math.abs(m.lower/base.lower-1) <= .32
+}
+
+export class Row {
+  constructor() { this.count=0; this.last=null; this.reset() }
+
+  reset() {
+    this.phase='站位'
+    this.base=this.capture=null
+    this.clearMotion()
+  }
+
+  clearMotion() {
+    this.start=this.top=this.highSince=null
+    this.firstUp=this.firstDown=null
+    this.lowest=Infinity
+    this.rising=this.falling=false
+    this.peak=0
+  }
+
+  step(frame) {
+    const t=frame?.timeMs
+    if (!Number.isFinite(t) || t < 0 || (this.last != null && t <= this.last)) {
+      this.reset()
+      return {error:'相机时间异常，请重新站位'}
+    }
+    const c=this.capture
+    if (c && (t-this.last > 450 || c.width !== frame.width || c.height !== frame.height ||
+        c.source !== frame.source)) this.reset()
+    this.last=t
+    const m=measure(frame)
+    if (m.error) { this.reset(); return m }
+    const {side,elbowAngle,torsoAngle}=m
+    const event={side,elbowAngle,torsoAngle}
+    this.capture ??= {width:frame.width,height:frame.height,source:frame.source}
+    const bottom = Math.abs(m.arm) <= 19 && Math.abs(m.forearm) <= 24 && elbowAngle >= 150
+    if (this.phase === '站位') {
+      if (!bottom) {
+        this.reset()
+        return {...event,error:'请回到俯身起始位，手臂自然下垂'}
+      }
+      if (!this.base || !stable(m,this.base) || distance(m.s,this.base.s) > .09*m.length ||
+          distance(m.hip,this.base.hip) > .09*m.length || Math.abs(m.arm-this.base.arm) > 10) {
+        this.base=m
+        this.start=t
+      }
+      if (t-this.start < 900) return {...event,hold:true}
+      this.phase='准备'
+      return {...event,ready:true}
+    }
+    if (!stable(m,this.base) || Math.abs(m.forearm) > 55 || m.arm < -30 || m.arm > 135 ||
+        (this.phase !== '准备' && t-this.start > 12000)) {
+      this.reset()
+      return {...event,error:'暂时无法确认动作，请重新站位'}
+    }
+
+    const travel=m.relative-this.base.relative
+    const lift=(this.base.wristDrop-m.wristDrop)/this.base.length
+    const flex=180-elbowAngle
+    if (bottom && Math.abs(travel) <= 18 && Math.abs(lift) <= .16) {
+      if (this.phase === '放下' && this.falling && t-this.start >= 650 && t-this.top >= 200) {
+        this.count++
+        event.result={counted:true,peak:Math.round(this.peak),down:((t-this.top)/1000).toFixed(1),
+          hint:'完成一次，回到起始位。',code:null,side}
+      }
+      this.phase='准备'
+      this.clearMotion()
+      return event
+    }
+    if (this.phase === '准备') {
+      this.phase='拉起'
+      this.start=t
+    }
+    const high = travel >= 35 && m.relative >= -16 && flex >= 55 &&
+      m.arm-m.forearm >= 55 && lift >= .30 && Math.abs(m.forearm) <= 40
+    const middle = travel >= 14 && flex >= 20 && lift >= .05
+    // Require distinct observations progressing through each half. Waiting at
+    // the top cannot replace missing movement or extend the descent clock.
+    if (this.phase === '拉起') {
+      if (!high) {
+        this.highSince=this.top=null
+        this.peak=0
+        if (middle) {
+          this.firstUp ??= {t,travel}
+          if (t-this.firstUp.t >= 60 && travel-this.firstUp.travel >= 8) this.rising=true
+        }
+        return event
+      }
+      if (!this.rising || t-this.start < 150) {
+        this.reset()
+        return {...event,error:'没有看清拉起过程，请回到起始位'}
+      }
+      this.highSince ??= t
+      if (t-this.highSince >= 60) this.phase='放下'
+    }
+    if (this.firstDown && travel-this.lowest >= 16) {
+      this.reset()
+      return {...event,error:'没有看清放下过程，请回到起始位'}
+    }
+    if (high && flex >= this.peak-5) {
+      this.peak=Math.max(this.peak,flex)
+      this.top=t
+      this.firstDown=null
+      this.lowest=Infinity
+      this.falling=false
+    } else if (this.phase === '放下' && middle && flex <= this.peak-12) {
+      this.firstDown ??= {t,travel}
+      this.lowest=Math.min(this.lowest,travel)
+      if (t-this.firstDown.t >= 60 && this.firstDown.travel-travel >= 8) this.falling=true
+    }
+    return event
+  }
+}
