@@ -51,14 +51,19 @@ const timeouts=[25000,45000,65000,65000]
 async function download(job){
  const {part:[file,size,sha],attempt}=job
  const controller=new AbortController()
- const timer=setTimeout(()=>controller.abort(),timeouts[attempt])
+ // Some streams ignore abort. Race each wait so late bytes never reach append on a retry.
+ let timer
+ const deadline=new Promise((_,reject)=>{
+  timer=setTimeout(()=>reject(Error('下载超时')),timeouts[attempt])
+ })
+ const waitFor=operation=>Promise.race([operation,deadline])
  function corrupt(){
   job.offset=0
   throw Error('文件校验不符')
  }
  try{
   const headers=job.offset?{Range:'bytes='+job.offset+'-'}:{}
-  const res=await fetch('./vendor/'+file,{headers,signal:controller.signal,cache:attempt?'reload':'default'})
+  const res=await waitFor(fetch('./vendor/'+file,{headers,signal:controller.signal,cache:attempt?'reload':'default'}))
   if(res.status===206){
    const expected='bytes '+job.offset+'-'+(size-1)+'/'+size
    if(!job.offset||res.headers.get('content-range')!==expected)corrupt()
@@ -77,19 +82,18 @@ async function download(job){
   if(res.body?.getReader){
    const reader=res.body.getReader()
    for(;;){
-    const {value,done}=await reader.read()
+    const {value,done}=await waitFor(reader.read())
     if(done)break
     append(value)
    }
-  }else append(new Uint8Array(await res.arrayBuffer()))
+  }else append(new Uint8Array(await waitFor(res.arrayBuffer())))
   if(job.offset!==size)throw Error('下载中断')
-  if(!await valid(job.bytes,size,sha))corrupt()
+  if(!await waitFor(valid(job.bytes,size,sha)))corrupt()
   return job.bytes.buffer
  }catch(e){
-  const timeout=controller.signal.aborted
   controller.abort()
   if(job.offset===size)job.offset=0
-  throw timeout?Error('下载超时'):e
+  throw e
  }finally{clearTimeout(timer)}
 }
 async function unpack({size,sha,parts},source){

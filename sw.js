@@ -1,5 +1,5 @@
 // Bump alongside the entry page's move-shell meta tag for every release.
-const version='move-shell-20261223-13'
+const version='move-shell-20261223-14'
 const scope=self.registration.scope
 const prefix='move-shell:'+scope+':'
 const sizes={
@@ -12,7 +12,7 @@ const sizes={
  'core/lesson.mjs':4064,
  'core/history.mjs':7454,
  'adapters/mediapipe.mjs':835,
- 'vision.mjs':10950,
+ 'vision.mjs':11129,
  'journal.mjs':8554,
  'install.mjs':4996,
  'manifest.webmanifest':440,
