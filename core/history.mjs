@@ -1,10 +1,41 @@
 // Historical contracts are independent of the current lesson and its thresholds.
 const lateral='lateral-raise',row='bent-over-row',fly='reverse-fly',front='front-raise',hammer='hammer-curl'
-const names={[lateral]:'侧平举',[row]:'俯身哑铃划船',[fly]:'俯身反向飞鸟',[front]:'哑铃前平举',[hammer]:'锤式弯举'}
-const manualOnly=new Set([fly,front,hammer])
+const squat='goblet-squat',bridge='glute-bridge',calf='calf-raise',shrug='dumbbell-shrug'
+const illustratedBody={
+ 'shoulder-blade-squeezes':'站姿收肩胛','bodyweight-good-mornings':'徒手屈髋',
+ 'wall-slides':'背靠墙滑臂','wall-push-up':'靠墙俯卧撑','prone-w-raise':'俯卧 W 抬臂',
+ 'cat-cow':'猫牛式','knee-push-up':'跪姿俯卧撑',crunches:'仰卧卷腹',
+ 'wall-tibialis-raise':'靠墙抬脚尖','arm-crossovers':'站姿交叉展臂'
+}
+const illustratedOptional={
+ 'dumbbell-floor-press':'哑铃地板卧推','biceps-curl':'掌心向上弯举',
+ 'dumbbell-romanian-deadlift':'哑铃罗马尼亚硬拉','sumo-squat':'宽站距深蹲'
+}
+const names={...illustratedBody,...illustratedOptional,[lateral]:'侧平举',[row]:'俯身哑铃划船',[fly]:'俯身反向飞鸟',[front]:'哑铃前平举',[hammer]:'锤式弯举',
+ [squat]:'杯式深蹲',[bridge]:'徒手臀桥',[calf]:'站姿提踵',[shrug]:'哑铃耸肩'}
+const cameraMetrics={
+ 'shoulder-blade-squeezes':'双肘平均屈曲角度',
+ 'bodyweight-good-mornings':'躯干前倾角度',
+ 'wall-slides':'双上臂平均上举角度',
+ 'wall-push-up':'近侧屈肘幅度',
+ [fly]:'双上臂平均展开角度'
+}
+const cameraV2=id=>Object.hasOwn(cameraMetrics,id)
+export function metric(id){
+ if(cameraV2(id))return cameraMetrics[id]
+ return id===row?'屈肘幅度':id===lateral?'抬臂角度':''
+}
+const manualV1=new Set([fly,front,hammer,squat,bridge,calf,shrug,...Object.keys(illustratedBody),...Object.keys(illustratedOptional)])
+const bodyweightOnly=new Set([bridge,calf,...Object.keys(illustratedBody)])
 const MIN_PEAK_DEG=65
 export const legacyKey='move.lateral.1.',sessionKey='move.session.2.'
 const codes=[null,'sway','uneven','high','shrug','curl','fast','short']
+const cameraCodes=[...codes,'knees','body','range']
+function checkCamera(r){
+ check(cameraCodes.includes(r.code)&&r.counted===(r.code!=='short'))
+ check(Number.isFinite(r.peak)&&r.peak>=0&&r.peak<=180&&Number.isFinite(r.down)&&r.down>=0)
+ check(typeof r.hint==='string'&&r.hint.length>0&&r.hint.length<=256)
+}
 const validTime=t=>Number.isSafeInteger(t)&&t>=0&&t<=8640000000000000
 const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(id)
 function check(ok){if(!ok)throw Error('Invalid MOVE record')}
@@ -21,19 +52,25 @@ export function createSession(id,now,exercise=lateral){
 }
 export function addSet(s,{stage,weighted}){
  const a=s.actions.at(-1)
+ if(bodyweightOnly.has(a.exercise))check(!weighted)
  const set={id:a.id+':s'+(a.sets.length+1),stage,gear:weighted?'dumbbell':'none',attempts:[]}
  a.sets.push(set)
  return set
 }
 export function addAttempt(s,set,{counted,peak,down,hint,code,side},time,mode='auto'){
- if(manualOnly.has(s.actions.at(-1).exercise))check(mode==='manual'&&counted===true)
+ const a=s.actions.at(-1)
+ if(manualV1.has(a.exercise))check(mode==='manual'&&counted===true||cameraV2(a.exercise)&&mode==='auto')
  const id=set.id+':r'+(set.attempts.length+1)
  const r={id,time,counted,peak:null,angleUnit:null,down:null,hint:null,code:null}
  if(!s.legacy)r.mode=mode
  if(mode==='auto'){
   check(down===null||typeof down==='number'||typeof down==='string'&&/^\d+(\.\d+)?$/.test(down))
   Object.assign(r,{peak,angleUnit:'deg',down:down===null?null:Number(down),hint,code})
-  if(s.actions.at(-1).exercise===row)r.side=side
+  if(a.exercise===row)r.side=side
+  // Select rules 2 only when a measured attempt is actually recorded.
+  // Reading, exporting and importing never upgrade manual history.
+  if(cameraV2(a.exercise)){checkCamera(r);a.rules=2}
+  if(!s.legacy&&a.exercise===lateral)a.rules=3
  }
  set.attempts.push(r)
  if(time!==null)s.updated=time
@@ -67,30 +104,36 @@ export function validate(s){
   unique(a.id)
   check(Array.isArray(a.sets)&&a.sets.length)
   if(s.legacy)check(a.exercise===lateral&&a.version===null&&a.rules===null&&a.side===null)
-  else if(a.exercise===lateral)check(a.version===1&&a.rules===2&&a.side==='both')
-  else check((a.exercise===row||manualOnly.has(a.exercise))&&a.version===1&&a.rules===1&&a.side===null)
+  else if(a.exercise===lateral)check(a.version===1&&[2,3].includes(a.rules)&&a.side==='both')
+  else check((a.exercise===row||manualV1.has(a.exercise))&&a.version===1&&a.side===null&&
+   (a.rules===1||cameraV2(a.exercise)&&a.rules===2))
+  const measuredV2=cameraV2(a.exercise)&&a.rules===2
+  let hasAuto=false
   for(const set of a.sets){
    shape(set,['id','stage','gear','attempts'])
    unique(set.id)
    check(['trial','work'].includes(set.stage)&&['none','dumbbell'].includes(set.gear))
+   if(bodyweightOnly.has(a.exercise))check(set.gear==='none')
    check((set.stage!=='trial'||set.gear==='none')&&Array.isArray(set.attempts)&&set.attempts.length)
    for(const r of set.attempts){
     const keys=['id','time','counted','peak','angleUnit','down','hint','code']
     // Original lateral v2 records predate manual entry. Never rewrite their shape.
-    if(!s.legacy&&(a.exercise!==lateral||Object.hasOwn(r,'mode'))){
+    if(!s.legacy&&(a.exercise!==lateral||a.rules===3||Object.hasOwn(r,'mode'))){
      check(r.mode==='manual'||r.mode==='auto')
      keys.push('mode')
      if(a.exercise===row&&r.mode==='auto')keys.push('side')
     }
     shape(r,keys)
     unique(r.id)
-    check(s.legacy?r.time===null&&r.code===null:validTime(r.time)&&last<=r.time&&r.time<=s.updated&&codes.includes(r.code))
+    check(s.legacy?r.time===null&&r.code===null:validTime(r.time)&&last<=r.time&&r.time<=s.updated&&(measuredV2?cameraCodes:codes).includes(r.code))
     if(!s.legacy)last=r.time
     if(r.mode==='manual'){
      check(r.counted===true&&r.peak===null&&r.down===null&&r.angleUnit===null&&r.hint===null&&r.code===null)
      continue
     }
-    check(!manualOnly.has(a.exercise))
+    hasAuto=true
+    if(measuredV2)checkCamera(r)
+    else check(!manualV1.has(a.exercise))
     if(a.exercise===row){
      check(['left','right'].includes(r.side)&&r.code===null&&r.counted===true)
      // Row v1 records completed cycles only, with peak elbow flexion in degrees.
@@ -107,6 +150,7 @@ export function validate(s){
     check(s.legacy&&r.hint===null||typeof r.hint==='string'&&r.hint.length>0&&r.hint.length<=256)
    }
   }
+  if(measuredV2||a.rules===3)check(hasAuto)
  }
  return s
 }
@@ -116,7 +160,7 @@ export function attempts(s){
   return set.attempts.map(r=>({...r,kind,exercise:a.exercise,name:names[a.exercise],
    source:s.legacy?'旧版':r.mode==='manual'?'手动':a.exercise===row?'自动（实验）':'自动',
    view:r.side==='left'?'左侧':r.side==='right'?'右侧':'',
-   metric:r.peak===null?'':a.exercise===row?'屈肘幅度':'抬臂角度'}))
+   metric:r.peak===null?'':metric(a.exercise)}))
  }))
 }
 export function totals(rows){
@@ -143,7 +187,7 @@ export function preview(text,existing){
  return {rows,skipped:file.sessions.length-rows.length}
 }
 export function csv(rows){
- const lines=['时间（UTC）,状态,动作,模式,计入次数,峰值角度,放下秒数,提示,来源,识别侧,角度含义']
+ const lines=['时间（UTC）,状态,动作,模式,计入次数,峰值角度,回程秒数,提示,来源,识别侧,角度含义']
  for(const s of rows)for(const r of attempts(s)){
   const fields=[new Date(s.started).toISOString(),s.state==='练习中'?'未完成':s.state,r.name,r.kind,+r.counted,r.peak??'',r.down?.toFixed(1)??'',r.hint??'',r.source,r.view,r.metric]
   lines.push(fields.map(x=>'"'+String(x).replace(/^[\s\u0000-\u001f]*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(','))

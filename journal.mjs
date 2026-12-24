@@ -27,11 +27,11 @@ function persist(){
  $('saveNote').textContent='已保存到本机 · 本次 '+(trial+work)+' 次'
  $('saveNote').hidden=false
 }
-export function record(r){
+export function record(r,mode=settings.mode){
  try{
   session??=createSession(crypto.randomUUID?.()??Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),Date.now(),exercise)
   set??=addSet(session,settings)
-  addAttempt(session,set,r,Math.max(Date.now(),session.updated),settings.mode)
+  addAttempt(session,set,r,Math.max(Date.now(),session.updated),mode)
   persist()
  }catch{warning()}
 }
@@ -137,7 +137,7 @@ function render(){
    const details=[r.name,r.source,r.kind,r.counted?'计入':'未计入']
    if(r.view)details.push(r.view)
    if(r.peak!==null)details.push(r.metric+' '+r.peak+'°')
-   if(r.down!==null)details.push('放下 '+r.down.toFixed(1)+' 秒')
+   if(r.down!==null)details.push('回程 '+r.down.toFixed(1)+' 秒')
    log.append(el('li',details.join(' · ')+'。'+(r.hint??'')))
   }
   row.append(log);list.append(row)

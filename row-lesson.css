@@ -1,0 +1,15 @@
+.row-tutor{background:#192622;border:1px solid #33453d;border-radius:22px;overflow:hidden;margin:10px 0 12px;color:#f4f7eb}
+.row-tutor button{background:transparent;padding:3px 0;min-height:40px;border-radius:11px;font-size:14px;color:#b8cac1;line-height:1.25}
+.row-tutor button:focus-visible{outline-offset:-3px}
+.row-tutor .rt-views,.row-tutor .rt-tools,.row-tutor .rt-phases{display:grid;grid-template-columns:repeat(3,1fr);padding:5px;gap:4px}
+.rt-views button[aria-pressed=true]{background:#354b40;color:#c7fa81}
+.rt-views button:not(:first-child)[aria-pressed=true]{background:#48332d;color:#ffab96}
+.rt-stage{background:radial-gradient(ellipse at 50% 28%,#2c403a,#0a1312 82%);position:relative}
+.rt-stage svg{display:block;width:100%;max-height:260px;aspect-ratio:360/236}
+.row-tutor .rt-phases{grid-template-columns:repeat(4,1fr);padding:0 10px;gap:5px;background:#111d19}
+.rt-phases button{border-radius:0;border-top:3px solid #374941;font-size:13px}
+.rt-phases button[aria-current]{color:#c7fa81;border-color:currentColor}
+.row-tutor .rt-tools{padding:10px 11px 0;gap:7px}
+.rt-tools button{background:#2a3c35;color:#f3f7ef}
+.rt-tools button[aria-pressed=true],.rt-tools button:first-child{background:#c7fa81;color:#1c301b}
+.rt-tip{padding:10px 13px 13px;font-size:14px;color:#dae6dc;text-align:center;line-height:1.45}

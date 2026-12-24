@@ -46,15 +46,16 @@ const tips={
  short:'这次幅度较小，未计数。按舒适范围练习。'
 }
 export class Raise {
- constructor(){this.count=0;this.last=null;this.reset()}
+ constructor({strict=false}={}){this.strict=strict;this.count=0;this.last=null;this.reset()}
  reset(){
   // Keep completed repetitions and the capture-time watermark across interruptions.
   this.phase='站位';this.base=null;this.capture=null
+  this.travel=null
   this.pending=null;this.start=null;this.tip=null;this.peak=0;this.top=0;this.previousLo=0
  }
  step(frame){
   const t=frame?.timeMs
-  if(!Number.isFinite(t)){this.reset();return {error:'请检查相机时间'}}
+  if(!Number.isFinite(t)||this.strict&&(t<0||this.last!=null&&t<=this.last)){this.reset();return {error:'请检查相机时间'}}
   if(this.last!=null&&t<=this.last)return {ignored:true}
   if(this.capture&&(t-this.last>450||frame.width!==this.capture.width||frame.height!==this.capture.height||frame.source!==this.capture.source))this.reset()
   const elapsed=t-this.last
@@ -62,7 +63,9 @@ export class Raise {
   const m=measure(frame)
   if(m.error){this.reset();return m}
   this.capture??={width:frame.width,height:frame.height,source:frame.source}
-  const lo=Math.min(m.left,m.right),hi=Math.max(m.left,m.right)
+  const lower=Math.min(m.left,m.right),hi=Math.max(m.left,m.right)
+  // A 65° pixel projection can yield 64.99999999999999 after acos.
+  const lo=this.strict&&Math.abs(lower-MIN_PEAK_DEG)<1e-9?MIN_PEAK_DEG:lower
   if(!this.base){
    const error=hi>27?'双臂自然垂下，站稳一秒':m.extent<.96?'请后退半步，给双臂留出空间':Math.abs(m.tilt)>.17?'身体回到中间，站稳一秒':''
    if(error){this.start=null;return {...m,error}}
@@ -70,11 +73,35 @@ export class Raise {
    if(t-this.start<900)return {...m,hold:true}
    this.base=m;this.phase='准备';return {...m,ready:true}
   }
-  if(this.phase==='准备'&&hi>32){
+  if(this.phase==='准备'&&hi>(this.strict?28:32)){
+   if(this.strict)this.travel={low:Infinity}
    this.phase='抬起';this.start=t;this.peak=0;this.top=0;this.previousLo=0;this.tip=this.pending=null
   }
   if(this.phase==='准备')return m
   if(lo>this.peak){this.peak=lo;this.top=t}
+  if(this.strict){
+   // Both arms must progress through distinct intermediate positions.
+   // A pause at the peak supplies neither motion nor lowering time.
+   const v=this.travel
+   if(t-this.start>12000||lo>v.low+15){
+    this.reset()
+    return {error:'没有看清连续动作，请回到起始位'}
+   }
+   if(lo>=this.peak-4)this.top=t
+   if(this.peak<MIN_PEAK_DEG&&lo>=26){
+    v.up??={left:m.left,right:m.right,t}
+    if(t-v.up.t>=60&&Math.min(m.left-v.up.left,m.right-v.up.right)>=7)v.rising=true
+   }
+   if(lo>(v.high??0)+3||lo>=MIN_PEAK_DEG&&v.high<MIN_PEAK_DEG){
+    v.high=lo
+    if(lo>=MIN_PEAK_DEG&&v.rising&&t-this.start>=150)v.lift=true
+   }
+   if(this.peak>=MIN_PEAK_DEG&&lo<this.peak-7&&lo>=24){
+    v.low=Math.min(v.low,lo)
+    v.down??={left:m.left,right:m.right,t}
+    if(t-v.down.t>=60&&Math.min(v.down.left-m.left,v.down.right-m.right)>=7)v.falling=true
+   }
+  }
   // Require a neighboring observation near the peak. At sparse capture rates
   // the closest sample may already be on the way down.
   const support=elapsed>=150?MIN_PEAK_DEG-10:MIN_PEAK_DEG
@@ -91,6 +118,10 @@ export class Raise {
    const confirmed=this.phase==='放下'
    this.phase='准备'
    if(!confirmed&&this.peak>=MIN_PEAK_DEG)return m
+   if(this.strict&&confirmed&&(!this.travel.lift||!this.travel.falling||t-this.top<220)){
+    m.live='这次没看清完整往返，未计数，请平稳抬起再慢慢放下。'
+    return m
+   }
    const counted=confirmed&&t-this.start>=650
    if(counted)this.count++
    if(this.peak<40&&hi<24&&!this.tip)return m

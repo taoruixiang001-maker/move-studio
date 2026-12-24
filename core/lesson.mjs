@@ -11,59 +11,168 @@ export const responses=[
  ['今天先停下','把哑铃安全放好，不要带痛继续。如果疼痛持续或反复出现，请咨询专业医护人员。']
 ]
 export const lateral=Object.freeze({
- createEngine:()=>new Raise(),id:'lateral-raise',name:'侧平举',version:1,rules:2,view:'front',
+ createEngine:()=>new Raise({strict:true}),id:'lateral-raise',name:'侧平举',version:1,rules:3,view:'front',
  video:'./vendor/raise.mp4',bytes:317798,trialGoal:2,workGoal:6
 })
 export const stepAt=t=>t<3||t>6.28?0:t<4.8?1:2
 
 export function reviewSpeech(course,finished=false){
  return (finished?course.count+'次，完成。':'练习结束。')+
-  (course.weighted?'放好哑铃。':'放松双臂。')+'哪里用力最明显？'
+  (course.weighted?'放好哑铃。':'先放松一下。')+'哪里用力最明显？'
 }
 
-// One cue per frame. A new camera run gets a fresh warning timer.
+// The phase is an engine event. Focus prompts are instructions, never observations.
+const guidance={
+ 'lateral-raise':{
+  start:'正对手机，双臂自然垂下',hold:'双肩放松，手肘微弯。',focus:'感受肩膀外侧用力',
+  up:'呼气，双肘向两侧抬',back:'放下',down:'吸气，慢慢放回',tip:'最多抬到肩高附近'
+ },
+ 'bent-over-row':{
+  start:'侧对手机，俯身垂下双臂',hold:'近侧肩肘腕髋入镜，轮廓只供参考。',focus:'用背部带动手肘',
+  up:'呼气，肘向后拉',back:'放下',down:'吸气，手慢慢回到肩下',tip:'上身稳住，肘贴近身体'
+ },
+ 'shoulder-blade-squeezes':{
+  start:'正对手机，双臂垂下',hold:'手指放松，双肘靠近身侧。',focus:'肩胛骨轻轻靠近',
+  up:'屈肘，双手向两侧分开',back:'放松',down:'吸气，松肩垂下双臂',tip:'轻轻开胸，别用力夹紧'
+ },
+ 'wall-slides':{
+  start:'背靠墙正对手机，双臂摆成门框形',hold:'手肘朝两侧，小臂朝上。',focus:'感受肩和上背用力',
+  up:'呼气，双肘和手一起上滑',back:'下滑',down:'吸气，滑回门框形',tip:'手背不用硬压墙面'
+ },
+ 'bodyweight-good-mornings':{
+  start:'侧对手机站好，双脚踩稳',hold:'膝盖微弯，露出脚尖。',focus:'感受大腿后侧轻轻拉伸',
+  up:'吸气，把臀部向后送',back:'站直',down:'呼气，收臀站直',tip:'从髋部折，别往下蹲'
+ },
+ 'wall-push-up':{
+  start:'侧对手机，双手在肩高撑墙',hold:'手臂自然伸直，踩稳脚掌。',focus:'用胸和上臂后侧推墙',
+  up:'吸气，弯肘让胸口靠近墙',back:'推开',down:'呼气，推墙让身体一起回去',tip:'保持肩和臀一起移动'
+ },
+ 'reverse-fly':{
+  start:'正对手机俯身，双臂垂下',hold:'双肘微弯，不用抬头看手机。',focus:'感受肩后侧和上背用力',
+  up:'呼气，肘带双臂向两边展开',back:'收回',down:'吸气，缓缓收回肩下',tip:'手肘微弯，别往后拉'
+ }
+}
 export class Cues {
- constructor(view='front'){this.row=view==='side';this.warn='';this.said=-Infinity;this.block=0}
+ constructor(view='front',id){
+  this.g=guidance[id]??guidance[view==='side'?'bent-over-row':'lateral-raise']
+  this.warn=''
+  this.lastSetup=this.said=this.lastVoice=-Infinity
+  this.block=0
+ }
  start(course){
-  if(this.row)return {title:'侧对手机，双臂自然垂下',note:'只看近侧的肩、肘、腕和髋。',speech:'侧对手机，屈髋俯身，手臂自然垂下。'}
-  return {title:'正对手机，双臂自然垂下',note:'肩膀、腰胯和双手都要入镜。',
-   speech:course.weighted?'拿好轻哑铃，正对手机，双臂自然垂下。':'正对手机，双臂自然垂下，站稳后再开始。'}
+  const {start,hold}=this.g
+  return {title:start,note:hold,speech:(course.weighted?'拿稳哑铃。':'')+start+'。'}
  }
  next(frame,course,t){
   const {ignored,error,hold,ready,live,result,done}=frame
+  const g=this.g
   if(ignored)return
   if(error){
    if(this.warn!==error){this.warn=error;this.since=t}
+   if(frame.correcting){
+    const cue={title:error,note:'这次未计入，回到起始位站稳。',warn:true}
+    if(frame.reviewHint){
+     cue.reviewHint=frame.reviewHint
+     if(t-this.said>3000){
+      cue.speech=error
+      this.said=this.lastVoice=t
+     }
+    }
+    return cue
+   }
    if(t-this.since<=280)return
-   const cue={title:error,note:'识别暂停 · 已保留次数',warn:true}
-   if(t-this.since>950&&t-this.said>4800){this.said=t;cue.speech=error}
+   const cue={title:error,note:frame.guide?.note??'识别暂停 · 已保留次数',warn:true}
+   if(t-this.since>950&&t-Math.max(this.lastSetup,this.said)>4800){
+    // Row setup speech expires at ready. Only real corrections should
+    // queue the start cue or suppress the next correction.
+    if(g===guidance['bent-over-row'])this.lastSetup=t
+    else this.said=t
+    this.lastVoice=t
+    cue.speech=error
+   }
    return cue
   }
   if(this.warn)this.block=0
   this.warn=''
-  if(hold)return {title:'位置合适，站稳一秒',note:this.row?'保持俯身，等待开始。':'正对手机，等语音提示。'}
+  if(hold)return {title:'位置合适，站稳一秒',note:frame.guide?.note??g.hold}
   if(ready){
    this.block=t+1800
-   if(this.row)return {title:'可以开始，肘向后拉',note:'只计靠近镜头的一侧。',speech:'可以开始，双肘向后拉。'}
-   return {title:'可以开始，两肘向外抬',note:'呼气抬起，吸气慢慢放。',speech:'位置合适，可以开始。肘部向外抬。'}
+   this.lastVoice=t
+   this.correction=''
+   this.phase='准备'
+   return {title:g.up,note:g.focus,queue:t-this.said<3200,speech:'开始。'+g.up+'。'+g.focus+'。'}
   }
   if(result){
-   const {hint,counted,down,code,spoken}=result
+   const {hint,counted,down,code}=result
+   // A partial cycle can emit a specific correction before a generic short result.
+   const advice=code==='short'?(live||'这次没计入，按舒服的幅度做。'):hint
+   const covered=this.correction&&(code==='short'||this.correction===advice)
+   const correction=code&&!covered?advice:''
+   this.correction=''
+   this.phase='准备'
    if(done){
-    const finish=course.stage==='trial'?course.count+'次，试做完成。先放松，选择继续空手或用轻哑铃。':reviewSpeech(course,true)
-    return {speech:(code&&(!spoken||live)?hint:'')+finish}
+    const finish=course.stage==='trial'?course.count+'次，试做完成。'+
+     (course.bodyweightOnly?'先休息，舒服再空手继续。':'先休息，量力选择。'):reviewSpeech(course,true)
+    return {speech:correction+finish,queue:t-this.lastVoice<3200}
    }
-   this.block=t+2100
-   const number=counted?course.count+'次。':''
-   const queue=spoken&&!live
-   return {title:hint,note:counted?'第 '+course.count+' 次 · 放下 '+down+' 秒':'按舒适范围练习，无需凑数。',
-    warn:!!code,speech:queue?number:(code?hint:'')+number,queue}
+   this.block=t+1400
+   const cue={title:code?hint:g.focus,note:counted?'第 '+course.count+' 次 · 回程 '+down+' 秒':'按舒适范围练习，无需凑数。',warn:!!code}
+   if(correction&&t-this.said>3000){
+    cue.speech=correction
+    this.said=this.lastVoice=t
+   }else if(!code&&t-this.lastVoice>=3200){
+    cue.speech=course.count+'次。'+(course.count%2?g.focus:g.tip)+'。'
+    this.lastVoice=t
+   }
+   return cue
   }
   if(live){
-   this.block=t+3000
-   return {title:live,note:'正面估计 · 按舒适幅度做',warn:true,speech:live}
+   this.block=t+2500
+   const cue={title:live,note:'按舒适幅度做，不舒服就停。',warn:true}
+   if(!this.correction&&t-this.said>3000){
+    cue.speech=this.correction=live
+    this.said=this.lastVoice=t
+   }
+   if(course.phase==='准备')this.correction=''
+   return cue
   }
-  if(this.row&&t>=this.block)return {title:course.phase==='放下'?'吸气，慢慢放回':'呼气，肘向后拉',note:'近侧计数试验 · 按舒适幅度做'}
-  if(t>=this.block)return {title:course.phase==='放下'?'吸气，慢慢放回':'呼气，上臂向两侧打开',note:'肩膀放松，手肘微弯，身体保持稳定。'}
+  // Row can return to rest without any result. Reset the per-cycle latch only.
+  if(course.phase==='准备')this.correction=''
+  const back=course.phase===g.back
+  const title=back?g.down:g.up
+  const cue={title,note:['站位','准备'].includes(course.phase)?g.hold:g.focus}
+  if(course.phase!==this.phase){
+   this.phase=course.phase
+   if(back&&!this.correction&&t-this.lastVoice>=3200){
+    this.lastVoice=t
+    cue.speech=title+'。'
+   }
+  }
+  if(t>=this.block)return cue
  }
+}
+
+// Aggregate only captured attempts from this visit. Manual totals have no form data.
+export function feedback(action,observations){
+ const camera=observations.filter(r=>r.peak!=null)
+ const hand=observations.filter(r=>r.peak==null&&!r.live).length
+ const issues=new Map()
+ for(const r of observations){
+  // Live-only events are ephemeral. The player removes those repeated by a result.
+  const hint=r.live||(r.peak!=null&&(r.code||!r.counted)&&r.hint)
+  if(hint)issues.set(hint,(issues.get(hint)||0)+1)
+ }
+ if(!camera.length&&!issues.size)return hand?'手动确认 '+hand+' 次，未评估动作质量。':'没有可评估的完整动作。'
+ const counted=camera.filter(r=>r.counted).length
+ const top=[...issues].sort((a,b)=>b[1]-a[1]).slice(0,2)
+ const g=guidance[action.id]
+ const totals=['镜头计入 '+counted+' 次']
+ if(action.id==='bent-over-row'&&camera.length===counted){
+  if(issues.size)totals.push('纠错提醒 '+[...issues.values()].reduce((a,b)=>a+b,0)+' 次')
+ }else totals.push('未计入 '+(camera.length-counted)+' 次')
+ if(hand)totals.push('手动 '+hand+' 次')
+ return [totals.join(' · '),
+  ...top.map(([hint,n])=>n+' 次提示 · '+hint),
+  issues.size?'':'回程约 '+camera.at(-1).down+' 秒（最后一次）。计入只代表识别到往返。',
+  '下次留意 · '+g.tip+'。'+g.focus+'。'].filter(Boolean).join('\n')
 }
