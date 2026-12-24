@@ -1,6 +1,6 @@
 #home #pathCard{margin-bottom:12px}
 #openRow{width:100%;display:flex;align-items:center;gap:12px;padding:0 14px 0 0;overflow:hidden;text-align:left;font-size:17px;border:1px solid #455c4b;background:#1d2924;margin-bottom:10px}
-#openRow img{width:26%;height:78px;object-fit:cover}
+#openRow img{width:26%;height:78px;object-fit:contain}
 #openRow small{display:block;font-size:13px;font-weight:400}
 #openRow b{margin-left:auto;color:var(--lime);font-size:24px}
 #rowSwitch{color:var(--lime);padding-inline:12px;font-size:14px}
@@ -29,4 +29,19 @@ body.rowMode:has(#live:not([hidden])) :is(#stepFocus,#planProgress){display:none
  body.rowMode #live .row{margin:6px 0}
  body.rowMode #live .metrics b{font-size:22px}
  body.rowMode #live button{padding-inline:4px}
+}
+
+#learn figure,#pace figure{width:100%;aspect-ratio:4/3;max-height:410px;background:#0b1513}
+#still{height:100%;width:100%;object-fit:contain}
+#originalDemo figure{margin-bottom:0;border-radius:20px 20px 0 0}
+#rotate{padding:0 5px 0 15px;border-radius:0 0 20px 20px;background:#1d2924;color:var(--lime);font-size:14px}
+#turn{display:flex}
+#turn button{padding:4px 7px;font-size:22px;min-width:44px;background:none;color:var(--lime)}
+#turn #resetView{font-size:13px}
+#demoNote,#paceArt{display:block;text-align:center}
+#play{color:var(--lime)}
+@media(max-width:375px){
+ #learn #name{font-size:20px}
+ #rowSwitch{padding-inline:7px}
+ #learn .spread{gap:4px}
 }

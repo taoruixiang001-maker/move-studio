@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="move-shell" content="move-shell-20261224-20">
+<meta name="move-shell" content="move-shell-20261224-21">
 <meta name="theme-color" content="#101715">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./move-180.png">
@@ -16,7 +16,7 @@
 [hidden]{display:none!important}button,summary{cursor:pointer;touch-action:manipulation}button{font:inherit;font-size:15px;font-weight:600;border:0;background:#27332f;color:inherit;min-height:45px;border-radius:15px;padding:9px 15px}button:disabled{opacity:.5}button:active{transform:scale(.98)}button:focus-visible,summary:focus-visible{outline:2px solid var(--lime)}
 header,.row,nav,.spread{display:flex;align-items:center;gap:9px}.spread,header{justify-content:space-between}header{margin-bottom:12px}header strong{color:var(--lime);font:italic 950 21px Helvetica;letter-spacing:.8px}#voice{font-size:14px}nav{margin-bottom:18px;gap:6px}nav span{flex:1;font-size:13px;color:#a4b5ad;padding-top:5px;border-top:3px solid #394540}nav .current{color:var(--lime);border-color:var(--lime)}
 h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:.02em}h2{font-size:21px}small,.muted,details{color:var(--dim);font-size:14px}.pill{color:var(--lime);font-size:13px;background:#223128;border-radius:15px;padding:5px 10px}
-figure{position:relative;margin:12px 0;overflow:hidden;background:#070b09;border-radius:22px;aspect-ratio:1.48}video,canvas{width:100%;height:100%;object-fit:contain;display:block}#demo{object-fit:cover}#demoNote{position:absolute;top:42%;text-align:center;width:100%;color:#ebeddb}#phase,#fps,.badge{position:absolute;background:#0a100dd9;top:11px;left:12px;border-radius:14px;padding:5px 11px;font-size:13px;color:var(--lime)}#fps{left:auto;right:12px;color:white}#preview{height:clamp(250px,42svh,460px);aspect-ratio:auto}#camera,canvas{position:absolute;inset:0;transform:scaleX(-1)}
+figure{position:relative;margin:12px 0;overflow:hidden;background:#070b09;border-radius:22px;aspect-ratio:1.48}video,canvas{width:100%;height:100%;object-fit:contain;display:block}#phase,#fps{position:absolute;background:#0a100dd9;top:11px;left:12px;border-radius:14px;padding:5px 11px;font-size:13px;color:var(--lime)}#fps{left:auto;right:12px;color:white}#preview{height:clamp(250px,42svh,460px);aspect-ratio:auto}#camera,#preview canvas{position:absolute;inset:0;transform:scaleX(-1)}
 .row>*{flex:1}.row{margin:10px 0}.primary{display:block;width:100%;font-size:17px;background:var(--lime);color:#16210e;min-height:55px;margin:12px 0 8px}.panel{padding:15px 16px;background:#1d2a25;border-radius:18px;margin:12px 0}.panel p{margin-top:6px;color:#d2dcd5}.panel small{display:block;margin-top:4px}b{font-weight:650}.panel b{font-size:18px}.steps button{padding:7px 2px;font-size:14px}.steps .selected{background:var(--lime);color:#172412}
 #load{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim);margin:12px 0}progress{accent-color:var(--lime);width:25%;height:7px}#status{flex:1;overflow-wrap:anywhere}.metrics{text-align:center}.metrics b{display:block;font:bold 28px Helvetica}.metrics div:first-child b{color:var(--lime)}#coach.warn{background:#382c20;color:var(--warm)}#coach b{font-size:20px}
 details{padding:12px 0;border-top:1px solid #35413b}summary{color:#e8eee7}details p,li{margin:9px 0}ol{padding-left:22px}a{color:var(--lime)}.choices button{display:block;width:100%;text-align:left;margin:9px 0;min-height:53px}.danger{color:var(--warm)}footer{text-align:center;font-size:12px;color:var(--dim);margin-top:15px}
@@ -50,7 +50,7 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 #groups [aria-pressed=true]{background:var(--lime);color:#182414}
 #plans{display:grid;gap:8px;margin-bottom:8px}
 .plan{display:grid;grid-template-columns:22% 1fr;gap:12px;text-align:left;align-items:center;padding:0 10px 0 0;overflow:hidden;background:#20332b;border:1px solid #374b40}
-.plan img{width:100%;height:100%;object-fit:cover}
+.plan img{width:100%;height:100%;object-fit:contain}
 .plan span{padding:9px 0}
 .plan b{font-size:17px}
 .plan small{display:block;font-size:13px;font-weight:400}
@@ -61,7 +61,7 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 #order .muted{display:block;font-size:13px}
 #order{padding:0;list-style:none}
 #order li{display:flex;gap:12px;align-items:center;padding:9px;background:#1d2a25;border-radius:14px}
-#order img{width:27%;aspect-ratio:1.22;object-fit:cover;border-radius:9px}
+#order img{width:27%;aspect-ratio:1.22;object-fit:contain;border-radius:9px}
 #order small{display:block;color:var(--lime)}
 #order b{font-size:17px}
 #planProgress{color:var(--lime);font-size:14px;margin-bottom:9px}
@@ -81,21 +81,19 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 #packBar{display:block;width:100%;margin-top:6px}
 #catalog{display:grid;gap:9px;margin:11px 0 22px}
 .card{display:grid;grid-template-columns:28% 1fr auto;align-items:center;gap:14px;text-align:left;padding:0 13px 0 0;border:1px solid #34433c;border-radius:21px;overflow:hidden;background:#1d2924}
-.card img{width:100%;height:100%;min-height:91px;object-fit:cover}
+.card img{width:100%;height:100%;min-height:91px;object-fit:contain}
 .card span{display:block;text-align:left;padding:9px 0}
 .card small{display:block;font-size:13px;font-weight:400}
 .card small:first-child{color:var(--lime);font-weight:600}
 .card b{display:block;font-size:clamp(17px,4.9vw,22px);margin:3px 0 6px}
 .card i{color:var(--lime);font:normal 27px Arial}
 #back{color:var(--lime);background:none;padding:4px}
-#demo{object-fit:contain}#learn figure{aspect-ratio:16/9}
-#demoNote{background:#0009;padding:6px}
 #learn h1{font-size:24px}#learn .panel{min-height:119px}
 #learn .row button{padding-inline:4px}
 #learn .primary{margin:8px 0}#try{width:100%;margin-block:8px}
 #cameraStart,#useManual{width:100%}#trialFeedback,#quality{white-space:pre-line}#guide{margin-top:6px}
 #pace figure{aspect-ratio:16/9}
-#pace img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#pace img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #paceCue{font-size:25px;color:var(--lime)}
 #beats{display:flex;gap:6px;margin:16px 0}
 #beats span{flex:1;height:5px;background:#41534b;border-radius:5px}
@@ -122,9 +120,6 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 #lessonPrep b,#lessonRecap b{font-size:15px;color:var(--lime);margin-right:8px}
 #searchAction{display:block;width:100%;font:inherit;background:#17241e;border:1px solid #52635a;border-radius:14px;padding:11px 13px;margin-top:8px;color:inherit;color-scheme:dark}
 #searchAction::placeholder{color:var(--dim)}
-#illustration,#pace img.illustrated{display:block;width:100%;height:100%;object-fit:contain;background:#08080b}
-#catalog img.illustrated,#order img.illustrated{object-fit:contain;background:#08080b}
-#artNote,#paceArt{display:block;text-align:center;margin-top:-5px}
 #pathWarning{margin:10px 0}
 </style>
 <link rel="stylesheet" href="./row-lesson.css">
@@ -141,7 +136,7 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 <h1 id="pathName"></h1><p id="pathCurrent"></p>
 <div class="row"><button id="openLesson" class="primary"></button><button id="openPath">全部课程</button></div>
 </div>
-<button id="openRow"><img src="./vendor/row.jpg" alt=""><span>学俯身哑铃划船<small>看发力动画，空手试做 2 次</small></span><b aria-hidden="true">›</b></button>
+<button id="openRow"><img src="./posters/bent-over-row.webp" alt=""><span>学俯身哑铃划船<small>看 3D 发力示范，空手试做 2 次</small></span><b aria-hidden="true">›</b></button>
 <p class="muted">也可选一节组合课，或在动作库单练。7 个动作可选相机计数，所有动作都能不开相机跟练。</p>
 <div class="spread"><h2>组合课</h2><small id="planCount" role="status"></small></div>
 <div id="groups" role="group" aria-label="按部位选课"></div>
@@ -154,7 +149,7 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 <input hidden type="file" id="poseFile">
 </div>
 </div>
-<div class="spread"><h2>动作库</h2><small><span id="actionCount"></span> · 任选一个单练</small></div>
+<div class="spread"><h2>动作库</h2><small><span id="actionCount"></span> · 3D 示范</small></div>
 <input id="searchAction" type="search" aria-label="搜索动作或部位" placeholder="搜动作、部位或器械，如肩、徒手、哑铃">
 <p id="noActions" hidden class="muted">没有匹配的动作，试试其他关键词。</p>
 <div id="catalog"></div>
@@ -194,10 +189,13 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 <button class="primary" id="toHome">返回首页</button>
 </section>
 <section hidden id="learn">
-<div class="spread"><h1 id="name"></h1><span class="pill" id="target"></span><button id="rowSwitch" hidden aria-pressed="false" aria-controls="originalDemo">看分步视频</button></div>
+<div class="spread"><h1 id="name"></h1><span class="pill" id="target"></span><button id="rowSwitch" hidden aria-pressed="false" aria-controls="originalDemo">看分步示范</button></div>
 <div id="rowLesson" hidden></div>
-<button id="hearSetup" hidden>听机位提示</button><p id="guide" class="muted"></p><div id="originalDemo"><figure><img id="illustration" alt="" hidden><video id="demo" muted playsinline loop></video><div id="demoNote">正在准备动作示范…</div><span class="badge" id="stage">正面示范</span></figure>
-<small id="artNote" hidden>AI 动作示意图 · 非真人录像 · 点下方步骤切换</small>
+<button id="hearSetup" hidden>听机位提示</button><p id="guide" class="muted"></p><div id="originalDemo"><figure>
+<canvas id="demo" role="img"></canvas><img id="still" alt="" hidden>
+</figure>
+<div class="spread" id="rotate"><span id="stage"></span><div id="turn"><button id="leftView" aria-label="向左转动视角">↶</button><button id="resetView">3D 复位</button><button id="rightView" aria-label="向右转动视角">↷</button></div></div>
+<small id="demoNote" hidden>此设备暂时只能显示封面，请按下方步骤阅读讲解。</small>
 <div class="row"><button id="play">播放示范</button><button id="rate">慢放 ×0.5</button><button id="explain">听讲解</button></div>
 <div class="row steps"><button>① 站好</button><button>② 抬起</button><button>③ 放下</button></div>
 <div class="panel"><b id="key"></b><p id="tip"></p></div></div>
@@ -208,9 +206,9 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 </section>
 <section hidden id="pace">
 <h2 id="paceTitle"></h2>
-<figure><img id="pose" alt=""><span id="paceStage" class="badge"></span></figure>
-<small id="paceArt" hidden>AI 动作示意图 · 非真人录像</small>
-<div class="panel"><b id="paceCue" role="status"></b><div id="beats"></div><small>按自己的速度做，口令结束后确认次数。</small></div>
+<figure><canvas id="paceDemo" role="img"></canvas><img id="pose" hidden alt=""></figure>
+<small id="paceArt" hidden>当前显示静态封面，跟随下方口令练习。</small>
+<div class="panel"><small id="paceStage"></small><b id="paceCue" role="status"></b><div id="beats"></div><small>按自己的速度做，口令结束后确认次数。</small></div>
 <div class="row"><button id="rest">暂停</button><button id="stopBeat">核对次数</button><button class="danger" id="stopPain">不舒服</button></div>
 </section>
 <section hidden id="confirm">
@@ -270,6 +268,6 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 <details id="installTips"><summary>添加到 iPhone 主屏幕</summary><p>在 Safari 轻点分享，选择“添加到主屏幕”，如有“作为网页 App 打开”请开启。从新图标联网打开，若未显示“已可离线练习”，请在 Wi-Fi 下点“下载离线包”补齐课程和相机模型。下载时保持页面打开，无需开启相机。以后请固定从这个图标进入，Safari 和主屏幕的记录可能分开。</p></details>
 <details id="records" hidden><summary>本次练习记录</summary><ol id="log"></ol></details>
 <details hidden id="raiseInfo"><summary>怎么摆手机？怎样算一次？</summary><p>手机固定在胸口附近高度，先离开约两米，正对镜头。两手平举时都要入镜，空间有限可把手机横放。听到开始提示再练。</p><p>双臂从低位抬起，再平稳回到身体两侧。计数参考为两侧上臂与躯干的投影夹角都达到 65°，回到 24° 以下，往返不少于 0.65 秒。只用于识别，不必追求角度或次数。</p><p>画面只估计左右高度差、侧摆、疑似耸肩、屈肘、抬起过高和放下速度。无法确认肌肉发力、哑铃重量或前后晃动。遮挡时暂停判断。若有肩伤或现有疼痛，先咨询专业人员。</p></details>
-<details><summary>示范来源与隐私</summary><p>分步示意图来自 <a href="https://github.com/MarvinNazari/exercise-images" target="_blank" rel="noreferrer">MarvinNazari / exercise-images · CC0</a>，由 AI 生成，仅作动作参考。示范视频来自 <a href="https://github.com/namnq/workout-free-videos" target="_blank" rel="noreferrer">Workout Free Videos · CC0</a>。侧平举讲解参考 <a href="https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/" target="_blank" rel="noreferrer">ACE 侧平举</a>。站姿轻练参考 ACE 的<a href="https://www.acefitness.org/resources/everyone/exercise-library/10/hammer-curl/" target="_blank" rel="noreferrer">锤式弯举</a>和<a href="https://www.acefitness.org/resources/everyone/exercise-library/54/front-raise/" target="_blank" rel="noreferrer">前平举</a>。另可参阅 Mayo Clinic 的<a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/bent-over-row/vid-20084680" target="_blank" rel="noreferrer">划船</a>和<a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/reverse-fly/vid-20084679" target="_blank" rel="noreferrer">坐姿反向飞鸟</a>。</p><p>相机仅在跟练时使用。切后台、暂停和结束时关闭相机。本页不录制、不上传画面，动作记录保存在本机，不上传视频、关节数据或体感选择。</p></details>
+<details><summary>示范来源与隐私</summary><p>3D 教练在本机绘制。动作幅度与发力区域仅供参考。侧平举讲解参考 <a href="https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/" target="_blank" rel="noreferrer">ACE 侧平举</a>。站姿轻练参考 ACE 的<a href="https://www.acefitness.org/resources/everyone/exercise-library/10/hammer-curl/" target="_blank" rel="noreferrer">锤式弯举</a>和<a href="https://www.acefitness.org/resources/everyone/exercise-library/54/front-raise/" target="_blank" rel="noreferrer">前平举</a>。另可参阅 Mayo Clinic 的<a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/bent-over-row/vid-20084680" target="_blank" rel="noreferrer">划船</a>和<a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/reverse-fly/vid-20084679" target="_blank" rel="noreferrer">坐姿反向飞鸟</a>。</p><p>相机仅在跟练时使用。切后台、暂停和结束时关闭相机。本页不录制、不上传画面，动作记录保存在本机，不上传视频、关节数据或体感选择。</p></details>
 <footer>本机识别 · 不使用麦克风 · 单人跟练</footer>
 <script type="module" src="./raise.mjs"></script></html>

@@ -1,3 +1,4 @@
+import {poster} from './demo3d.mjs'
 import {Routine} from './core/routine.mjs'
 import {program} from './core/program.mjs'
 import {programUI,standalone} from './program-ui.mjs'
@@ -80,7 +81,7 @@ export function routineUI({page,choose,home,speak}){
    const card=document.createElement('button')
    card.className='plan'
    const label=index?'继续练习 · '+index+'/'+plan.actions.length:plan.actions.length+' 个动作 ›'
-   card.innerHTML='<img alt="" src="'+item(plan.actions[0]).poster+'"><span><em>'+label+'</em><b>'+plan.name+'</b><small>'+plan.brief+'</small></span>'
+   card.innerHTML='<img alt="" src="'+poster(plan.actions[0])+'"><span><em>'+label+'</em><b>'+plan.name+'</b><small>'+plan.brief+'</small></span>'
    card.onclick=()=>details(plan.id)
    $('plans').append(card)
   }
@@ -127,7 +128,7 @@ export function routineUI({page,choose,home,speak}){
    const a=item(step.id)
    const gear=equipment(step)?equipment(step)+' 只哑铃或空手':'仅空手'
    const rest=step.restSec?' · 休息 '+step.restSec+' 秒':''
-   row.innerHTML='<img alt="" class="'+(a.frames?'illustrated':'')+'" src="'+a.poster+'"><div><small>0'+(i+1)+'　'+state+'</small><b>'+a.name+'</b><span class="muted">'+goals(step)+'</span><span class="muted">'+gear+rest+'</span><span class="muted">'+position(r.plan,i)+'</span></div>'
+   row.innerHTML='<img alt="" src="'+poster(a.id)+'"><div><small>0'+(i+1)+'　'+state+'</small><b>'+a.name+'</b><span class="muted">'+goals(step)+'</span><span class="muted">'+gear+rest+'</span><span class="muted">'+position(r.plan,i)+'</span></div>'
    $('order').append(row)
   })
   $('startPlan').textContent=(replay?'从头复练':r.index?'继续练习':'开始练习')+' · '+item(r.current).name

@@ -1,3 +1,4 @@
+import {paint,poster} from './demo3d.mjs'
 import {mountRowLesson} from './row-lesson.mjs'
 import {drawRowGuide} from './row-overlay.mjs'
 import {routineUI} from './routine-ui.mjs'
@@ -48,11 +49,11 @@ $('voice').onclick=()=>{
 }
 const nav=document.querySelector('nav')
 txt('actionCount',catalog.length+' 个动作')
-let selected=-1,videoRequest,videoURL
+let selected=-1
 for(const [i,item] of catalog.entries()){
  const card=document.createElement('button')
  card.className='card'
- card.innerHTML='<img alt="" class="'+(item.frames?'illustrated':'')+'" src="'+item.poster+'"><span><small>'+String(i+1).padStart(2,'0')+'　'+item.target+'</small><b>'+item.name+'</b><small>'+item.capability+'</small></span><i aria-hidden="true">›</i>'
+ card.innerHTML='<img alt="" src="'+poster(item.id)+'"><span><small>'+String(i+1).padStart(2,'0')+'　'+item.target+'</small><b>'+item.name+'</b><small>'+item.capability+'</small></span><i aria-hidden="true">›</i>'
  card.onclick=()=>choose(item)
  $('catalog').append(card)
 }
@@ -60,7 +61,7 @@ $('searchAction').oninput=()=>{
  const term=$('searchAction').value.trim().toLowerCase()
  let count=0
  catalog.forEach((a,i)=>{
-  const match=[a.name,a.target,a.capability,'空手 徒手',a.dumbbells?'哑铃':'',a.frames?'图示':'视频'].some(label=>label.toLowerCase().includes(term))
+  const match=[a.name,a.target,a.capability,'空手 徒手',a.dumbbells?'哑铃':'','3D 示范'].some(label=>label.toLowerCase().includes(term))
   $('catalog').children[i].hidden=!match
   if(match)count++
  })
@@ -74,26 +75,29 @@ function unmountLesson(){
  stopLesson?.()
  stopLesson=null
 }
-function switchDemo(video){
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function switchDemo(single){
  unmountLesson()
- demo.pause()
+ stopDemo()
  window.speechSynthesis?.cancel()
- $('rowLesson').hidden=video
- $('originalDemo').hidden=!video
- $('rowSwitch').setAttribute('aria-pressed',video)
- txt('rowSwitch',video?'看发力动画':'看分步视频')
- if(video){
-  if(demo.src&&!demo.error)demo.play().catch(()=>{})
-  else if(!videoRequest)getDemo()
+ $('rowLesson').hidden=single
+ $('originalDemo').hidden=!single
+ $('rowSwitch').setAttribute('aria-pressed',single)
+ txt('rowSwitch',single?'看发力对照':'看分步示范')
+ if(single){
+  u=yaw=0;slow=false
+  txt('rate','慢放 ×0.5')
+  showStep(0)
+  if(drawDemo()&&!reducedMotion.matches&&!document.hidden)playDemo()
  }else if($('rowLesson').querySelector){
   stopLesson=mountRowLesson($('rowLesson'),{speak})
  }
 }
 $('rowSwitch').onclick=()=>switchDemo(!$('rowLesson').hidden)
-$('historyBtn').addEventListener?.('click',()=>stopLesson?.pause())
+$('historyBtn').addEventListener?.('click',()=>{stopLesson?.pause();stopDemo()})
 $('openRow').onclick=()=>choose(catalog.find(item=>item.id==='bent-over-row'))
 function openHash(){
- if(mode==='home'&&window.location?.hash==='#row'&&!$('journal').open)$('openRow').onclick()
+ if(mode==='home'&&['#row','#coach'].includes(window.location?.hash)&&!$('journal').open)$('openRow').onclick()
 }
 window.addEventListener('hashchange',openHash)
 function choose(item){
@@ -101,7 +105,7 @@ function choose(item){
  action=item
  txt('name',item.name);txt('target',item.target)
  $('hearSetup').hidden=!item.view||!voiceAvailable
- $('hearSetup').onclick=()=>{stopLesson?.pause();speak(item.setup+item.limit)}
+ $('hearSetup').onclick=()=>{stopLesson?.pause();stopDemo();speak(item.setup+item.limit)}
  txt('guide',item.setup);txt('limit',item.limit)
  txt('stepFocus',item.focus?'本步重点 · '+item.focus:'')
  txt('choiceTip',item.bodyweightOnly&&item.dumbbells?'本步只做空手练习。没有不适再继续。':item.choice)
@@ -115,83 +119,79 @@ function choose(item){
  txt('empty','继续空手 · '+item.workGoal+' 次')
  steps.forEach((el,i)=>el.textContent='①②③'[i]+' '+item.labels[i])
  item.feels.forEach((label,i)=>$('feel').children[i].textContent=label)
- const illustrated=!!item.frames
- demo.hidden=$('play').hidden=$('rate').hidden=$('demoNote').hidden=illustrated
- $('illustration').hidden=$('artNote').hidden=$('paceArt').hidden=!illustrated
- $('pose').classList.toggle('illustrated',illustrated)
- if(!illustrated)demo.poster=item.poster
+ $('still').src=$('pose').src=poster(item.id)
  $('rowSwitch').hidden=!rowing()
- $('originalDemo').hidden=rowing()
- $('rowLesson').hidden=!rowing()
  if(rowing()){
   txt('cameraStart','侧面相机 · 空手 '+item.trialGoal+' 次')
   txt('try','不开相机试做')
  }
- selected=-1;showStep(0);page('learn',0)
- if(rowing())switchDemo(false)
- if(!illustrated)getDemo()
+ selected=-1;page('learn',0)
+ switchDemo(!rowing())
 }
 function clearLesson(){
  unmountLesson()
- release();videoRequest?.abort();demo.onloadeddata=demo.onerror=null
- demo.removeAttribute('src');demo.load()
- if(videoURL)URL.revokeObjectURL(videoURL)
- videoURL=null;course=action=null
+ stopDemo()
+ release();course=action=null
  $('records').hidden=true;$('saveNote').hidden=true
 }
 function home(){
  clearLesson()
- if(window.location?.hash==='#row')window.history.replaceState(null,'',window.location.pathname+window.location.search)
+ if(['#row','#coach'].includes(window.location?.hash))window.history.replaceState(null,'',window.location.pathname+window.location.search)
  page('home')
 }
 $('back').onclick=()=>{
  if(mode==='pace')return review()
  if(['learn','review','planDetails','recap','path'].includes(mode))home()
 }
-function frame(img,i){
- img.alt=action.name+' · '+action.lessons[i][0]
- img.src=action.frames[action.lessons[i][2]]
-}
 function showStep(i){
  if(selected===i)return
  selected=i;txt('key',action.lessons[i][0]);txt('tip',action.lessons[i][1]);txt('stage',action.labels[i])
- if(action.frames)frame($('illustration'),i)
+ demo.setAttribute('aria-label',action.name+' · '+action.lessons[i][0])
  steps.forEach((el,j)=>{el.classList.toggle('selected',i===j);el.setAttribute('aria-pressed',i===j)})
 }
 function explain(){speak(action.lessons[selected].slice(0,2).join('。'))}
-let freeze=false,slow=false
-steps.forEach((el,i)=>el.onclick=()=>{
- freeze=true;demo.pause();showStep(i);if(!action.frames&&demo.readyState)demo.currentTime=action.lessons[i][2];explain()
-})
-demo.ontimeupdate=()=>{if(!demo.paused&&action?.stepAt)showStep(action.stepAt(demo.currentTime))}
-demo.onplay=()=>txt('play','暂停示范')
-demo.onpause=()=>txt('play','播放示范')
-$('explain').onclick=()=>{freeze=true;demo.pause();explain()}
-$('rate').onclick=()=>{slow=!slow;demo.playbackRate=slow ? .5 : 1;txt('rate',slow?'恢复原速':'慢放 ×0.5')}
-async function getDemo(){
- const request=videoRequest=new AbortController()
- freeze=slow=false;txt('rate','慢放 ×0.5');txt('play','播放示范')
- $('demoNote').hidden=false;txt('demoNote','正在准备动作示范…')
- try{
-  const r=await fetch(action.video,{signal:request.signal})
-  if(!r.ok)throw Error()
-  const bytes=await r.arrayBuffer()
-  if(request.signal.aborted)return
-  if(bytes.byteLength!==action.bytes)throw Error()
-  if(videoURL)URL.revokeObjectURL(videoURL)
-  videoURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
-  demo.onloadeddata=()=>{
-   $('demoNote').hidden=true;demo.playbackRate=slow ? .5 : 1
-   if(mode==='pace')return showBeat()
-   if(freeze)demo.currentTime=action.lessons[selected][2]
-   else if(mode==='learn'&&!$('originalDemo').hidden&&!loading&&!document.hidden&&!$('journal').open)demo.play().catch(()=>{})
-  }
-  demo.onerror=()=>{$('pose').hidden=false;txt('demoNote','视频无法播放，可看下方分步教学');$('demoNote').hidden=false}
-  demo.src=videoURL;demo.load()
- }catch{if(!request.signal.aborted)txt('demoNote','加载失败，点播放示范重试')}
- finally{if(videoRequest===request)videoRequest=null}
+let u=0,yaw=0,slow=false,demoRequest,previous
+function stopDemo(){
+ cancelAnimationFrame(demoRequest)
+ demoRequest=previous=undefined
+ txt('play','播放示范')
 }
-$('play').onclick=()=>{if(videoRequest)return;if(!demo.src||demo.error)return getDemo();if(demo.paused)demo.play().catch(()=>{});else demo.pause()}
+function drawDemo(){
+ demo.hidden=false
+ const ok=paint(demo,action.id,u,'normal',yaw)
+ demo.hidden=$('rotate').hidden=$('play').disabled=$('rate').disabled=!ok
+ $('still').hidden=$('demoNote').hidden=ok
+ if(!ok)stopDemo()
+ return ok
+}
+function animateDemo(now){
+ if(mode!=='learn'||$('originalDemo').hidden||document.hidden)return stopDemo()
+ if(previous==null||now-previous>=32){
+  if(previous!=null)u=(u+Math.min(100,now-previous)/(slow?10600:5300))%1
+  previous=now
+  showStep(u<.15?0:u<.55?1:2)
+  if(!drawDemo())return
+ }
+ demoRequest=requestAnimationFrame(animateDemo)
+}
+function playDemo(){
+ txt('play','暂停示范')
+ demoRequest=requestAnimationFrame(animateDemo)
+}
+steps.forEach((el,i)=>el.onclick=()=>{
+ stopDemo();showStep(i);u=i/2;drawDemo();explain()
+})
+$('explain').onclick=()=>{stopDemo();explain()}
+$('rate').onclick=()=>{slow=!slow;txt('rate',slow?'恢复原速':'慢放 ×0.5')}
+$('play').onclick=()=>demoRequest==null?playDemo():stopDemo()
+$('leftView').onclick=()=>{yaw-=45;drawDemo()}
+$('rightView').onclick=()=>{yaw+=45;drawDemo()}
+$('resetView').onclick=()=>{yaw=0;drawDemo()}
+reducedMotion.addEventListener?.('change',()=>{if(reducedMotion.matches)stopDemo()})
+window.addEventListener('resize',()=>{
+ if(mode==='learn'&&!$('originalDemo').hidden)drawDemo()
+ if(mode==='pace')drawPace()
+})
 function page(name,n){
  if(mode==='choice'&&rowing()){
   txt('rowTip','')
@@ -218,10 +218,7 @@ function page(name,n){
  $('raiseInfo').hidden=name!=='learn'||action.id!=='lateral-raise'
  for(const el of document.querySelectorAll('main section'))el.hidden=el.id!==name
  document.querySelectorAll('nav span').forEach((el,i)=>el.classList.toggle('current',i===n))
- if(name!=='learn')demo.pause()
- // Keep the same decoded video and object URL for the lesson and rhythm cues.
- if(name==='pace')$('pose').before(demo)
- else if(demo.parentNode!==$('demoNote').parentNode)$('demoNote').before(demo)
+ if(name!=='learn')stopDemo()
  $('load').hidden=true
  window.scrollTo(0,0)
 }
@@ -246,7 +243,7 @@ async function cameraTrial(){
  if(mode!=='learn'||!action.view||loading)return
  const id=++token
  stopLesson?.pause()
- demo.pause();window.speechSynthesis?.cancel()
+ stopDemo();window.speechSynthesis?.cancel()
  if(!model){
   $('load').hidden=false
   $('load').scrollIntoView({block:'nearest'})
@@ -262,7 +259,7 @@ function release(keepVoice=false){
  wake?.release().catch(()=>{});wake=null
  token++;cancelAnimationFrame(raf);if(!keepVoice)window.speechSynthesis?.cancel()
  stream?.getTracks().forEach(track=>track.stop());stream=null;camera.srcObject=null
- ctx.clearRect(0,0,canvas.width,canvas.height);course?.pause();clearTimeout(beatTimer)
+ ctx.clearRect(0,0,canvas.width,canvas.height);course?.pause();clearTimeout(beatTimer);cancelAnimationFrame(paceRequest)
  txt('left','—');txt('right','—');txt('fps','相机已关');txt('phase','暂停');txt('pause','继续')
 }
 function pause(msg='练习已暂停'){
@@ -387,7 +384,7 @@ function begin(stage,weighted=false){
  startSet(course,manual?'manual':'auto')
  const title=action.name+' · '+(trial?'空手试做':course.kind)+' '+course.goal+' 次'
  if(manual){
-  txt('paceTitle',title);$('pose').src=action.poster
+  txt('paceTitle',title)
   rhythm();return
  }
  page('live',trial?1:2)
@@ -407,21 +404,36 @@ $('useManual').onclick=()=>{
  course.engine=engine
  txt('readyNote','选好后有 5 秒准备时间。接下来不开相机。')
  txt('paceTitle',action.name+' · '+course.kind+'已计 '+course.count+' 次，再做 '+remaining()+' 次')
- $('pose').src=action.poster
  rhythm()
 }
 const remaining=()=>course.goal-course.count
 let beatTimer,beat,actual
-function showBeat(){
+let paceRequest,paceU=0
+function drawPace(){
+ const el=$('paceDemo')
+ el.hidden=false
+ const ok=paint(el,action.id,paceU,course.weighted?'normal':'empty')
+ if(!ok)txt('paceArt',course.weighted?'当前显示静态封面，跟随下方口令练习。':'当前显示静态封面。本组空手练习，无需哑铃。')
+ el.hidden=!ok
+ $('pose').hidden=$('paceArt').hidden=ok
+ return ok
+}
+function showBeat(duration){
+ cancelAnimationFrame(paceRequest)
  const step=beat<0?0:beat%2===0?1:2
- if(action.frames){
-  $('pose').hidden=false
-  return frame($('pose'),step)
+ $('paceDemo').setAttribute('aria-label',action.name+' · '+action.lessons[step][0])
+ const start=performance.now()
+ let previous
+ function animate(now){
+  if(previous==null||now-previous>=32){
+   previous=now
+   const progress=!step||reducedMotion.matches?1:Math.min(1,(now-start)/(duration*.9))
+   paceU=(step-1+progress)/2
+   if(!drawPace()||progress===1)return
+  }
+  paceRequest=requestAnimationFrame(animate)
  }
- $('pose').alt=''
- const available=demo.readyState>=1&&!demo.error
- $('pose').hidden=available
- if(available)demo.currentTime=action.lessons[step][2]
+ animate(start)
 }
 function rhythm(){
  page('pace',course.stage==='trial'?1:2)
@@ -438,10 +450,11 @@ function runBeat(){
   const ready=beat===-1,up=beat%2===0,index=Math.floor(beat/2)
   const cue=ready?(action.ready||'准备，5 秒后开始'):up?action.up:action.down
   txt('paceStage',ready?'节奏跟练 · 不开相机':'口令 '+(index+1)+' / '+remaining())
-  showBeat()
+  const duration=ready?5000:up?2300:3000
+  showBeat(duration)
   txt('paceCue',cue);speak(ready&&!action.ready?'准备，五秒后开始。不舒服就停。':cue)
   Array.from($('beats').children).forEach((el,i)=>el.classList.toggle('lit',i<=index))
-  beatTimer=setTimeout(()=>{beat++;tick()},ready?5000:up?2300:3000)
+  beatTimer=setTimeout(()=>{beat++;tick()},duration)
  }
  tick()
 }
@@ -524,11 +537,11 @@ $('pause').onclick=()=>{if($('pause').textContent==='继续')start();else pause(
 $('finish').onclick=$('leave').onclick=$('discard').onclick=()=>review()
 $('pain').onclick=$('discomfort').onclick=$('stopPain').onclick=$('confirmPain').onclick=()=>review(true)
 ;[...$('feel').children].forEach((el,i)=>el.onclick=()=>answer(i))
-$('again').onclick=()=>{if(mode!=='review'||$('again').hidden)return;if(plans.active)return plans.advance();window.speechSynthesis?.cancel();page('learn',0);showStep(0);if(rowing())return switchDemo(false);if(action.frames)return;demo.currentTime=0;if(demo.src)demo.play().catch(()=>{})}
+$('again').onclick=()=>{if(mode!=='review'||$('again').hidden)return;if(plans.active)return plans.advance();window.speechSynthesis?.cancel();page('learn',0);switchDemo(!rowing())}
 function background(){
  if(mode==='live'){release();hint('已离开页面，相机已关闭','次数已保留，请重新站位。')}
  else if(mode==='pace')pauseBeat()
- else{token++;stopLesson?.pause();demo.pause();window.speechSynthesis?.cancel()}
+ else{token++;stopLesson?.pause();stopDemo();window.speechSynthesis?.cancel()}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)background()})
 window.addEventListener('pagehide',background)

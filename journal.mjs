@@ -156,7 +156,7 @@ function render(){
  }
 }
 $('historyBtn').onclick=()=>{
- $('demo').pause();window.speechSynthesis?.cancel()
+ window.speechSynthesis?.cancel()
  render();$('journal').showModal();$('journal').scrollTop=0
 }
 $('closeJournal').onclick=()=>$('journal').close()

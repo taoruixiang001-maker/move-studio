@@ -4,8 +4,14 @@
 .row-tutor .rt-views,.row-tutor .rt-tools,.row-tutor .rt-phases{display:grid;grid-template-columns:repeat(3,1fr);padding:5px;gap:4px}
 .rt-views button[aria-pressed=true]{background:#354b40;color:#c7fa81}
 .rt-views button:not(:first-child)[aria-pressed=true]{background:#48332d;color:#ffab96}
-.rt-stage{background:radial-gradient(ellipse at 50% 28%,#2c403a,#0a1312 82%);position:relative}
-.rt-stage svg{display:block;width:100%;max-height:260px;aspect-ratio:360/236}
+.rt-stage{display:grid;grid-template-columns:1fr 1fr;background:#0b1513}
+.rt-stage>div{min-width:0;text-align:center}
+.rt-stage>div+div{box-shadow:-1px 0 #374941}
+.rt-stage canvas{height:clamp(172px,52vw,305px)}
+.rt-stage span{display:block;padding:4px 0 7px;color:#c7fa81;font-size:13px}
+.rt-compare div+div span{color:#ffab96}
+.rt-static{font-size:13px;text-align:center;padding:8px}
+.rt-static img{display:block;margin:auto;width:65%}
 .row-tutor .rt-phases{grid-template-columns:repeat(4,1fr);padding:0 10px;gap:5px;background:#111d19}
 .rt-phases button{border-radius:0;border-top:3px solid #374941;font-size:13px}
 .rt-phases button[aria-current]{color:#c7fa81;border-color:currentColor}

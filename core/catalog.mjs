@@ -20,12 +20,12 @@ const camera=(id,view)=>({
 })
 const illustratedCamera={
  'shoulder-blade-squeezes':{
-  view:'front',position:'图示从斜后方看。相机练习把手机放在胸口高度，正对手机，双肩、双肘、双手和髋部都入镜。',
+  view:'front',position:'相机练习把手机放在胸口高度，正对手机，双肩、双肘、双手和髋部都入镜。',
   limit:'只用屈肘开胸和还原估计次数，看不到肩胛骨是否收拢，也测不出用力大小。只想轻收肩胛时可选手动跟练。',
   up:'呼气，屈肘轻轻打开',down:'吸气，手臂垂下'
  },
  'wall-slides':{
-  view:'front',position:'图示从侧面看。相机练习背靠墙，正对手机。手机放在胸口高度，调远到上滑时能拍全双肩、肘、腕和髋部。',
+  view:'front',position:'相机练习背靠墙，正对手机。手机放在胸口高度，调远到上滑时能拍全双肩、肘、腕和髋部。',
   limit:'只看双臂上滑和回落，不能判断是否贴墙、腰有没有拱起或肌肉发力。'
  },
  'bodyweight-good-mornings':{
@@ -42,7 +42,7 @@ function withCamera(action){
  if(!Object.hasOwn(illustratedCamera,id))return action
  const {view,position,limit,...instructions}=illustratedCamera[id]
  const item={...action,...camera(id,view),...instructions,setup:action.setup+position,
-  limit:'AI 插画只示意姿势。'+limit}
+  limit:'3D 示范只供参考。'+limit}
  if(id==='shoulder-blade-squeezes'){
   item.lessons=[action.lessons[0],
    ['呼气，屈肘轻轻打开','肘靠近身体两侧，小臂弯起，双手轻轻向两侧分开。肩胛骨轻轻靠近，不要用力夹紧、拉肘或挺腰。',1],
@@ -55,7 +55,7 @@ export const catalog=[
   ...base,id:'bent-over-row',name:'俯身哑铃划船',target:'背部',view:'side',createEngine:()=>new Row(),
   video:'./vendor/row.mp4',bytes:353855,poster:'./vendor/row.jpg',
   capability:'节奏跟练 · 侧面相机试验',
-  setup:'视频从斜前方拍。跟练请侧对手机，镜头与髋同高，俯身时近侧肩、肘、腕、髋都入镜。',
+  setup:'跟练请侧对手机，镜头与髋同高，俯身时近侧肩、肘、腕、髋都入镜。',
   limit:'只看近侧手臂拉起和放回。无法比较双臂，也看不出肌肉发力或腰背是否安全。遮挡时会暂停计数。',
   labels:['俯身','拉起','还原'],up:'呼气，肘往后拉',down:'吸气，慢慢放回',
   lessons:[
@@ -74,7 +74,7 @@ export const catalog=[
  {
   ...base,id:'reverse-fly',name:'俯身反向飞鸟',target:'肩后侧',...camera('reverse-fly','front'),
   video:'./vendor/fly.mp4',bytes:326201,poster:'./vendor/fly.jpg',
-  setup:'视频从斜前方看。相机练习把手机放在髋部高度，正对手机俯身，调远到展开时双肩、肘、腕和髋部都入镜。两侧留空，不用抬头看屏幕。',
+  setup:'相机练习把手机放在髋部高度，正对手机俯身，调远到展开时双肩、肘、腕和髋部都入镜。两侧留空，不用抬头看屏幕。',
   limit:'只用正面双臂展开和收回估计次数。无法确认俯身角度、腰背姿势或肩后侧发力。',
   labels:['俯身','展开','还原'],up:'呼气，向两侧打开',down:'吸气，慢慢收回',
   lessons:[
@@ -102,7 +102,7 @@ export const catalog=[
  {
   ...manualLesson,id:'front-raise',name:'哑铃前平举',target:'肩前侧',
   video:'./vendor/front-raise.mp4',bytes:226708,poster:'./vendor/front-raise.jpg',
-  setup:'站好，向前伸直双臂，确认碰不到手机或家具。示范里双手举得略高，练习时到肩高附近就够了。',
+  setup:'站好，向前伸直双臂，确认碰不到手机或家具。练习时到肩高附近就够了。',
   labels:['站好','前举','放下'],up:'呼气，双臂向前抬',down:'吸气，慢慢放下',
   lessons:[
    ['站稳，双手放在大腿前','双脚约与肩同宽，膝盖放松。掌心朝向大腿，手肘微弯，手腕和小臂保持一条直线。',.5],
@@ -176,7 +176,7 @@ export const catalog=[
  {
   ...manualLesson,id:'calf-raise',name:'站姿提踵',target:'小腿后侧',dumbbells:0,bodyweightOnly:true,
   video:'./vendor/calf-raise.mp4',bytes:213477,poster:'./vendor/calf-raise.jpg',
-  setup:'扶墙，站平地，不用垫高。示范从踮脚开始，只看脚跟怎么起落。在家先让双脚踩平。',
+  setup:'扶墙，站平地，不用垫高。在家先让双脚踩平。',
   ready:'扶墙，站平地，不用垫高。五秒后开始。',
   choice:'双脚踩平，扶稳休息。没有不适，再继续徒手练习。',
   labels:['踩平','踮起','放下'],up:'呼气，抬脚跟',down:'吸气，脚跟慢慢落地',
