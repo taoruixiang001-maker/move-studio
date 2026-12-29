@@ -119,7 +119,8 @@ function choose(item){
  clearLesson()
  action=item
  const cue=item.bodyweightOnly&&item.dumbbells?'本步只练空手，视频中的哑铃只作示范。':'看视频不计次，试做请用下方训练按钮。'
- const lesson=rowing()&&!plans.active?'<a class="guideRow" href="./row.html?from=row">空手学划船发力 <span>进入小课 ›</span></a>':''
+ const lessonUrl=rowing()?'./row.html?from=row':'./lesson.html?move='+item.id+'&amp;from=single'
+ const lesson=plans.active?'':'<a class="guideRow" href="'+lessonUrl+'">空手找发力感觉 <span>进入小课 ›</span></a>'
  $('learnFilms').innerHTML=filmLinks(item)+lesson+'<small>'+cue+'</small>'
  txt('name',item.name);txt('target',item.target)
  $('hearSetup').hidden=!item.view||!voiceAvailable

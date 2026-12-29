@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="move-shell" content="move-shell-20261229-24">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f8f5">
+<title>发力小课 | MOVE</title>
+<link rel="icon" href="./move-192.png">
+<link rel="stylesheet" href="./row-coach.css">
+</head>
+<body>
+<main>
+ <header>
+  <button id="prev" hidden aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <div class="brand"><svg viewBox="0 0 71 42" aria-hidden="true"><path d="M0 42 20 0h11L11 42zm20 0L40 0h11L31 42zm20 0L60 0h11L51 42z"/></svg>MOVE</div>
+  <span class="name">发力小课</span>
+  <a id="exit" href="./videos.html">退出</a>
+ </header>
+ <div id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+ <section id="lesson" aria-label="发力小课" class="simple">
+  <div class="copy">
+   <h1>准备无声示范</h1>
+   <p>如果等得太久，请检查网络后刷新页面。</p>
+   <a class="secondary" href="./videos.html">返回动作库</a>
+  </div>
+ </section>
+ <div id="safety" hidden><button id="pain">感到疼痛，停下练习</button></div>
+</main>
+<script type="module" src="./lesson.mjs"></script>
+</body>
+</html>

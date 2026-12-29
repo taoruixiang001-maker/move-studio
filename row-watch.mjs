@@ -2,8 +2,8 @@ import {Row} from './core/row.mjs'
 import {fromMediaPipe} from './adapters/mediapipe.mjs'
 
 // A short, opt-in observation only. No course, journal, audio or saved frames.
-export function watchRow(video,onStatus,onFinish){
- const row=new Row()
+export function watchRow(video,onStatus,onFinish,camera={}){
+ const row=camera.createEngine?.()||new Row()
  let stopped=false,model,stream,track,raf,timer,lastStatus,issue=null
  let prev=-1,last=-100
  const interrupted=()=>finish('相机画面中断了。可以重试，或改为空手自练。')
@@ -48,6 +48,16 @@ export function watchRow(video,onStatus,onFinish){
  function observe(t){
   const poses=model.detectForVideo(video,t).landmarks
   const event=row.step(fromMediaPipe(poses,video.videoWidth,video.videoHeight,t))
+  if(camera.createEngine){
+   // Only warnings which have already passed the motion engine's filters.
+   const hint=event.live||event.result?.code&&event.result.hint
+   const next=hint&&hint.replace('试着减轻重量','手肘抬低一点')
+   if(next&&(!issue||event.live))issue=next
+   if(row.count>=2)return finish()
+   if(event.error)return status(event.error,'回到舒服的起点，重新摆好位置。')
+   if(event.hold)return status('位置合适，保持一秒',camera.note)
+   return status(row.count?'还剩一次':'位置合适，空手做两次',event.live?next:camera.note)
+  }
   // Row debounces its own warnings. An isolated positioning error isn't one.
   if(issue!=='sway'&&(event.live||event.reviewHint)){
    issue=event.live?row.warned:row.recovery.warned
@@ -85,7 +95,7 @@ export function watchRow(video,onStatus,onFinish){
    model=loaded
   }catch{return finish('识别模型未能加载。请联网重试，或先空手自练。')}
   deadline(35000,'未能及时打开相机。请检查权限，或改为空手自练。')
-  status('准备前置相机','仅看近侧动作，不录制、不上传。',true)
+  status('准备前置相机','只在本机看动作，不录制、不上传。',true)
   if(stopped)return
   try{
    const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{
@@ -110,7 +120,7 @@ export function watchRow(video,onStatus,onFinish){
    return finish(e.name==='NotAllowedError'?'未获得相机权限。可以改为空手自练。':'相机未能开启。可以重试，或改为空手自练。')
   }
   if(stopped)return
-  status('侧身对着手机','镜头与髋同高，露出近侧的肩、肘、手腕和髋。')
+  status((camera.side||'侧面')+'对着手机',camera.setup||'镜头与髋同高，露出近侧的肩、肘、手腕和髋。')
   last=performance.now()-55
   if(!stopped)raf=requestAnimationFrame(frame)
  }

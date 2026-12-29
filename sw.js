@@ -1,10 +1,10 @@
 // Bump alongside the entry page's move-shell meta tag for every release.
-const version='move-shell-20261229-23'
+const version='move-shell-20261229-24'
 const scope=self.registration.scope
 const prefix='move-shell:'+scope+':'
 const sizes={
- '':26321,
- 'raise.mjs':25259,
+ '':26323,
+ 'raise.mjs':25339,
  'row-lesson.mjs':5777,
  'row-lesson.css':1593,
  'demo3d.mjs':510,
@@ -13,15 +13,23 @@ const sizes={
  'trainer.mjs':14947,
  'films.mjs':3597,
  'films.css':3019,
- 'videos.html':22522,
+ 'videos.html':25954,
+ 'lesson.html':1285,
+ 'lesson.mjs':890,
+ 'lesson-book.mjs':73219,
+ 'lesson-plan.mjs':3182,
+ 'lesson-session.mjs':10793,
+ 'lesson-figures.mjs':3538,
+ 'life-a.mjs':13124,
+ 'life-b.mjs':17232,
  'row.html':1605,
- 'row-coach.css':9952,
- 'row-coach.mjs':10665,
- 'row-motion.mjs':8549,
+ 'row-coach.css':11844,
+ 'row-coach.mjs':813,
+ 'row-motion.mjs':9427,
  'row-path.mjs':3420,
  'row-scene.mjs':5118,
  'row-points.mjs':2157,
- 'row-watch.mjs':5202,
+ 'row-watch.mjs':5868,
  'row-guide/find.webp':12244,
  'row-guide/back.webp':10760,
  'row-guide/bare.webp':11652,

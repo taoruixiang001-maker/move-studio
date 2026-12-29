@@ -132,3 +132,31 @@ h1{font-size:clamp(23px,6.7vw,31px);line-height:1.25;letter-spacing:-.6px;font-w
  .copy p{font-size:14px;line-height:1.45}.eyebrow{font-size:13px}h1{font-size:21px;margin:6px 0}
  .primary,.secondary{min-height:44px;padding:8px 12px}
 }
+
+/* Shared lesson views. The number stays above the demo on the smaller clips. */
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.reversed video,.reversed .marks{transform:scaleX(-1)}
+.eyebrow .counter,.magnify{position:static;margin-left:auto;width:auto;height:29px;min-height:29px;border-radius:10px;padding:0 11px;font-size:15px;line-height:1.2;background:#deefe8;box-shadow:none;color:var(--green);letter-spacing:0}
+.eyebrow .counter.ready:before{content:'准备　';font-size:13px}
+.eyebrow .counter.ready{display:flex;align-items:center;font-size:18px}
+.magnify{position:relative;font-size:14px;min-height:31px}
+.magnify:before{content:"";position:absolute;inset:-6px 0}
+.magnify:disabled{opacity:.56}
+.magnify[aria-pressed="true"]{color:white;background:var(--green)}
+.screen.story{grid-template-columns:63% 37%;background:linear-gradient(90deg,#edf1f4 55%,#f5f4ec);padding:9px 0}
+.story .object{width:100%;text-align:center;padding:4px 6px 4px 0;font-size:14px;color:#365d51;font-weight:650}
+.object svg{width:100%;height:auto;display:block;margin:0 auto 7px}
+.story .frame{border-radius:20px}
+.story .frame:after{content:"";position:absolute;inset:0 0 0 auto;width:5%;pointer-events:none;background:linear-gradient(90deg,transparent,#edf1f4)}
+.story .notice{inset:auto 4px 4px;font-size:13px;padding:4px}
+.story .notice button{padding:0 4px}
+@media(max-width:365px){.name{font-size:13px;letter-spacing:-.3px}.eyebrow{gap:5px;font-size:13px}.eyebrow b{font-size:14px}.magnify{font-size:13px;padding-inline:8px}}
+@media(max-width:799px) and (max-height:735px){
+ .pair .frame{width:min(100%,max(240px,calc(100svh - 337px)))}
+ .compare{font-size:14px}.compare span{min-height:37px}
+ .copy .note{margin-top:4px;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .screen.story .frame{width:100%}
+ .story .object{font-size:12px}
+}

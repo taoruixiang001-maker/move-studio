@@ -65,14 +65,16 @@ function instruction(clip,t){
 // A timed demonstration is not evidence the learner has done a repetition.
 export function player(host,info,goal=0,onEnd){
  const {clip,good,bad}=info,pair=!!good
- const file='./row-guide/'+(clip==='drawer'?'bare':clip)
- host.innerHTML=`<div class="screen ${pair?'pair':''}">
-  <div class="frame">
+ const file=info.file||'./row-guide/'+(clip==='drawer'?'bare':clip)
+ const width=info.width||(pair?1200:960)
+ host.innerHTML=`<div class="screen ${pair?'pair':''} ${info.scene?'story':''}">
+  <div class="frame" style="aspect-ratio:${width}/960">
    <video muted playsinline preload="auto" poster="${file}.webp" aria-label="${info.title}"></video>
-   <svg class="marks" viewBox="0 0 ${pair?1200:960} 960" aria-hidden="true"></svg>
+   <svg class="marks" viewBox="0 0 ${width} 960" aria-hidden="true"></svg>
    <div class="hit"></div>
    <div class="counter ${clip==='drawer'?'corner':''}" hidden></div><div class="notice" role="status" hidden></div>
   </div>
+  ${info.scene?'<div class="object"><svg viewBox="0 0 360 320" aria-hidden="true"></svg><span>'+info.object+'</span></div>':''}
   ${pair?'<div class="compare"><span>'+icon('M5 12l4 4L19 6')+good+'</span><span>'+icon('M6 6l12 12M18 6 6 18')+bad+'</span></div>':''}
  </div>
  <div class="band">
@@ -84,15 +86,23 @@ export function player(host,info,goal=0,onEnd){
  const find=q=>host.querySelector(q)
  const v=find('video'),toggle=find('.round'),speed=find('.speed'),bar=find('input')
  const notice=find('.notice'),badge=find('.counter'),cue=find('.cue')
- const draw=motion(find('.marks'),clip)
+ const draw=info.draw?info.draw(find('.marks'),{video:v,head:host.closest('section').querySelector('.eyebrow'),seek,refresh:showProgress}):motion(find('.marks'),clip)
+ const story=info.scene?.(find('.object svg'))
+ if(info.file&&goal)host.closest('section').querySelector('.eyebrow').append(badge)
  let closed=false,raf,waiting,clock,slow=!!info.slow,count=0,preparing=!!goal,paused=false
- let remain=3
+ let remain=3,previousTime=0,flipped=false
  function showProgress(){
   const time=Math.min(4,v.currentTime||0),phase=time/4
-  draw(phase)
+  if(info.alternate&&previousTime>3.75&&time<.25&&!v.paused){
+   flipped=!flipped
+   find('.frame').classList.toggle('reversed',flipped)
+  }
+  previousTime=time
+  const focused=draw(phase)
+  story?.(phase)
   bar.value=time
   bar.style.setProperty('--played',(phase*100)+'%')
-  const label=preparing?'准备开始':instruction(clip,phase)
+  const label=preparing?'准备开始':focused?'对比这里':info.cues?info.cues[phase<.5?0:1]:instruction(clip,phase)
   if(cue.textContent!==label)cue.textContent=label
  }
  function frame(){
@@ -176,12 +186,13 @@ export function player(host,info,goal=0,onEnd){
  speed.onclick=()=>{slow=!slow;setSpeed()}
  toggle.onclick=control
  find('.hit').onclick=control
- bar.oninput=()=>{
+ function seek(value){
   if(goal||!v.readyState)return
   pauseMovie()
-  v.currentTime=Math.min(3.999,Number(bar.value))
+  v.currentTime=Math.min(3.999,value)
   showProgress()
  }
+ bar.oninput=()=>seek(Number(bar.value))
  v.onloadeddata=showProgress
  v.oncanplay=()=>{clearTimeout(waiting);notice.hidden=true}
  v.onplaying=()=>{
@@ -198,7 +209,9 @@ export function player(host,info,goal=0,onEnd){
  v.onended=()=>{
   if(!goal||closed||paused)return
   if(++count>=goal){onEnd();return}
-  v.currentTime=0;showProgress();start()
+  v.currentTime=0
+  if(info.alternate)find('.frame').classList.toggle('reversed',count%2===1)
+  showProgress();start()
  }
  function load(){
   clearTimeout(clock);cancelAnimationFrame(raf)
