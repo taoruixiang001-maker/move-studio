@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="move-shell" content="move-shell-20261229-22">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f9f6">
+<title>MOVE 体验 · 无声动作库</title>
+<link rel="icon" href="./move-192.png">
+<link rel="stylesheet" href="./films.css">
+<style>
+:root{background:#f7f9f6;color:#123431;font:16px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;scrollbar-gutter:stable}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+main{width:min(1180px,92%);margin:auto;padding:max(24px,env(safe-area-inset-top)) 0 max(40px,env(safe-area-inset-bottom))}
+header,.brand,.top,.search,.more,.intro{display:flex;align-items:center;justify-content:space-between}
+.brand{font:italic 900 28px/1 Arial;letter-spacing:-1px;gap:6px}
+.brand svg{fill:#fa642d;width:34px}
+a{text-decoration:none;color:inherit;touch-action:manipulation}
+header a{display:flex;align-items:center;font-size:15px;min-height:44px;font-weight:600;color:#096851}
+.top{margin:23px 0 8px}
+h1{font-size:32px;letter-spacing:-.02em}
+.search{width:min(44%,300px);padding:0 12px;gap:8px;min-height:44px;border:1px solid #cfdfd8;border-radius:14px;background:white;color:#4b675f}
+.search svg{flex:none;width:18px}
+input{font:inherit;width:100%;min-width:0;border:0;background:none;color:inherit;outline:0}
+input::placeholder{color:#5a756c}
+.search:focus-within,a:focus-visible{outline:3px solid #19816a;outline-offset:2px}
+.intro,article p,footer{color:#4f6e64;font-size:14px}
+.intro{margin-bottom:18px}
+#count{color:#08735d;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+article{padding:10px;background:white;border-radius:21px;border:1px solid #dfe7e2;min-width:0}
+article img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:14px;background:#edf1f4}
+.info{padding:10px 4px 4px}
+.more{min-height:36px;gap:2px}
+.more span{color:#649084;font:24px/1 Arial}
+h2{font-size:20px}
+article b{font-size:13px;color:#057561;margin-right:9px;padding-right:9px;border-right:1px solid #c5d5d1;font-variant-numeric:tabular-nums}
+article .filmLinks{margin-top:14px}
+article .filmLinks a{color:#075d50;background:#e6f3ee}
+article .filmLinks a:first-child{color:white;background:#0a6255}
+@media(hover:hover){article .filmLinks a:hover{background:#d1e8df}article .filmLinks a:first-child:hover{background:#074e44}.more:hover{color:#098366}}
+#empty{text-align:center;margin:12vh 0}
+#empty button{min-height:44px;border:0;color:#075d50;background:none;font:inherit}
+footer{text-align:center;margin:22px auto 0}
+@media(max-width:1040px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:790px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ main{padding-top:max(10px,env(safe-area-inset-top))}
+ .top{margin:12px 0 10px}h1{font-size:25px}
+ .search{width:57%;padding:0 10px;gap:5px}
+ .intro{font-size:13px;margin-bottom:13px}
+ .grid{grid-template-columns:1fr;gap:11px}
+ article{display:flex;align-items:center;gap:12px;padding:10px 13px 10px 9px;border-radius:17px}
+ article img{width:36%;flex:none;border-radius:12px}
+ .info{flex:1;min-width:0;padding:0}
+ .more{min-height:32px}h2{font-size:17px}
+ article p,article b{font-size:13px}
+ article .filmLinks{margin-top:10px;gap:6px}
+ article .filmLinks a{font-size:14px;gap:4px}
+ article .filmLinks small{font-size:12px}
+}
+@media(max-width:360px){.brand{font-size:24px}main{width:94%}article{gap:8px;padding:8px}article img{width:31%}h2{font-size:16px}h1{font-size:22px}.search{width:60%}.search svg{display:none}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 71 42" aria-hidden="true"><path d="M0 42 20 0h11L11 42zm20 0L40 0h11L31 42zm20 0L60 0h11L51 42z"/></svg>MOVE</div><a href="./">训练首页 ↗</a></header>
+<div class="top"><h1>无声动作库</h1>
+<label class="search"><svg viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg>
+<input type="search" placeholder="搜索动作或部位" aria-label="搜索动作或部位" autocomplete="off"></label></div>
+<div class="intro"><span id="count" role="status">23 个动作</span><span>先看教学，再跟练 4 次</span></div>
+<div class="grid"><article data-key="哑铃"><img src="./posters/v23/bent-over-row.webp" width="536" height="536" alt="" decoding="async" loading="eager"><div class="info"><a class="more" href="./#action/bent-over-row" aria-label="进入俯身哑铃划船单练"><h2>俯身哑铃划船</h2><span aria-hidden="true">›</span></a><p><b>01</b>背部</p><div class="filmLinks" data-move="bent-over-row" data-title="俯身哑铃划船"><a data-kind="lesson" href="./films/lesson/bent-over-row.mp4" aria-label="播放俯身哑铃划船，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/bent-over-row.mp4" aria-label="播放俯身哑铃划船，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/reverse-fly.webp" width="536" height="536" alt="" decoding="async" loading="eager"><div class="info"><a class="more" href="./#action/reverse-fly" aria-label="进入俯身反向飞鸟单练"><h2>俯身反向飞鸟</h2><span aria-hidden="true">›</span></a><p><b>02</b>肩后侧</p><div class="filmLinks" data-move="reverse-fly" data-title="俯身反向飞鸟"><a data-kind="lesson" href="./films/lesson/reverse-fly.mp4" aria-label="播放俯身反向飞鸟，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/reverse-fly.mp4" aria-label="播放俯身反向飞鸟，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/lateral-raise.webp" width="536" height="536" alt="" decoding="async" loading="eager"><div class="info"><a class="more" href="./#action/lateral-raise" aria-label="进入哑铃侧平举单练"><h2>哑铃侧平举</h2><span aria-hidden="true">›</span></a><p><b>03</b>肩外侧</p><div class="filmLinks" data-move="lateral-raise" data-title="哑铃侧平举"><a data-kind="lesson" href="./films/lesson/lateral-raise.mp4" aria-label="播放哑铃侧平举，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/lateral-raise.mp4" aria-label="播放哑铃侧平举，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/front-raise.webp" width="536" height="536" alt="" decoding="async" loading="eager"><div class="info"><a class="more" href="./#action/front-raise" aria-label="进入哑铃前平举单练"><h2>哑铃前平举</h2><span aria-hidden="true">›</span></a><p><b>04</b>肩前侧</p><div class="filmLinks" data-move="front-raise" data-title="哑铃前平举"><a data-kind="lesson" href="./films/lesson/front-raise.mp4" aria-label="播放哑铃前平举，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/front-raise.mp4" aria-label="播放哑铃前平举，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/hammer-curl.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/hammer-curl" aria-label="进入锤式弯举单练"><h2>锤式弯举</h2><span aria-hidden="true">›</span></a><p><b>05</b>上臂前侧</p><div class="filmLinks" data-move="hammer-curl" data-title="锤式弯举"><a data-kind="lesson" href="./films/lesson/hammer-curl.mp4" aria-label="播放锤式弯举，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/hammer-curl.mp4" aria-label="播放锤式弯举，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/goblet-squat.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/goblet-squat" aria-label="进入杯式深蹲单练"><h2>杯式深蹲</h2><span aria-hidden="true">›</span></a><p><b>06</b>大腿前侧和臀部</p><div class="filmLinks" data-move="goblet-squat" data-title="杯式深蹲"><a data-kind="lesson" href="./films/lesson/goblet-squat.mp4" aria-label="播放杯式深蹲，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/goblet-squat.mp4" aria-label="播放杯式深蹲，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手"><img src="./posters/v23/glute-bridge.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/glute-bridge" aria-label="进入徒手臀桥单练"><h2>徒手臀桥</h2><span aria-hidden="true">›</span></a><p><b>07</b>臀部</p><div class="filmLinks" data-move="glute-bridge" data-title="徒手臀桥"><a data-kind="lesson" href="./films/lesson/glute-bridge.mp4" aria-label="播放徒手臀桥，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/glute-bridge.mp4" aria-label="播放徒手臀桥，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手"><img src="./posters/v23/calf-raise.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/calf-raise" aria-label="进入站姿提踵单练"><h2>站姿提踵</h2><span aria-hidden="true">›</span></a><p><b>08</b>小腿后侧</p><div class="filmLinks" data-move="calf-raise" data-title="站姿提踵"><a data-kind="lesson" href="./films/lesson/calf-raise.mp4" aria-label="播放站姿提踵，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/calf-raise.mp4" aria-label="播放站姿提踵，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/dumbbell-shrug.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/dumbbell-shrug" aria-label="进入哑铃耸肩单练"><h2>哑铃耸肩</h2><span aria-hidden="true">›</span></a><p><b>09</b>肩膀上方</p><div class="filmLinks" data-move="dumbbell-shrug" data-title="哑铃耸肩"><a data-kind="lesson" href="./films/lesson/dumbbell-shrug.mp4" aria-label="播放哑铃耸肩，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/dumbbell-shrug.mp4" aria-label="播放哑铃耸肩，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手"><img src="./posters/v23/shoulder-blade-squeezes.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/shoulder-blade-squeezes" aria-label="进入站姿收肩胛单练"><h2>站姿收肩胛</h2><span aria-hidden="true">›</span></a><p><b>10</b>上背部</p><div class="filmLinks" data-move="shoulder-blade-squeezes" data-title="站姿收肩胛"><a data-kind="lesson" href="./films/lesson/shoulder-blade-squeezes.mp4" aria-label="播放站姿收肩胛，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/shoulder-blade-squeezes.mp4" aria-label="播放站姿收肩胛，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手"><img src="./posters/v23/bodyweight-good-mornings.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/bodyweight-good-mornings" aria-label="进入徒手屈髋单练"><h2>徒手屈髋</h2><span aria-hidden="true">›</span></a><p><b>11</b>臀部和大腿后侧</p><div class="filmLinks" data-move="bodyweight-good-mornings" data-title="徒手屈髋"><a data-kind="lesson" href="./films/lesson/bodyweight-good-mornings.mp4" aria-label="播放徒手屈髋，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/bodyweight-good-mornings.mp4" aria-label="播放徒手屈髋，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手墙"><img src="./posters/v23/wall-slides.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/wall-slides" aria-label="进入背靠墙滑臂单练"><h2>背靠墙滑臂</h2><span aria-hidden="true">›</span></a><p><b>12</b>肩部和上背部</p><div class="filmLinks" data-move="wall-slides" data-title="背靠墙滑臂"><a data-kind="lesson" href="./films/lesson/wall-slides.mp4" aria-label="播放背靠墙滑臂，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/wall-slides.mp4" aria-label="播放背靠墙滑臂，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手墙"><img src="./posters/v23/wall-push-up.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/wall-push-up" aria-label="进入靠墙俯卧撑单练"><h2>靠墙俯卧撑</h2><span aria-hidden="true">›</span></a><p><b>13</b>胸部和上臂后侧</p><div class="filmLinks" data-move="wall-push-up" data-title="靠墙俯卧撑"><a data-kind="lesson" href="./films/lesson/wall-push-up.mp4" aria-label="播放靠墙俯卧撑，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/wall-push-up.mp4" aria-label="播放靠墙俯卧撑，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手"><img src="./posters/v23/prone-w-raise.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/prone-w-raise" aria-label="进入俯卧 W 抬臂单练"><h2>俯卧 W 抬臂</h2><span aria-hidden="true">›</span></a><p><b>14</b>肩后侧和上背部</p><div class="filmLinks" data-move="prone-w-raise" data-title="俯卧 W 抬臂"><a data-kind="lesson" href="./films/lesson/prone-w-raise.mp4" aria-label="播放俯卧 W 抬臂，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/prone-w-raise.mp4" aria-label="播放俯卧 W 抬臂，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手"><img src="./posters/v23/cat-cow.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/cat-cow" aria-label="进入猫牛式单练"><h2>猫牛式</h2><span aria-hidden="true">›</span></a><p><b>15</b>背部活动</p><div class="filmLinks" data-move="cat-cow" data-title="猫牛式"><a data-kind="lesson" href="./films/lesson/cat-cow.mp4" aria-label="播放猫牛式，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/cat-cow.mp4" aria-label="播放猫牛式，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手"><img src="./posters/v23/arm-crossovers.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/arm-crossovers" aria-label="进入站姿交叉展臂单练"><h2>站姿交叉展臂</h2><span aria-hidden="true">›</span></a><p><b>16</b>肩部和胸部活动</p><div class="filmLinks" data-move="arm-crossovers" data-title="站姿交叉展臂"><a data-kind="lesson" href="./films/lesson/arm-crossovers.mp4" aria-label="播放站姿交叉展臂，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/arm-crossovers.mp4" aria-label="播放站姿交叉展臂，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手墙"><img src="./posters/v23/wall-tibialis-raise.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/wall-tibialis-raise" aria-label="进入靠墙抬脚尖单练"><h2>靠墙抬脚尖</h2><span aria-hidden="true">›</span></a><p><b>17</b>小腿前侧</p><div class="filmLinks" data-move="wall-tibialis-raise" data-title="靠墙抬脚尖"><a data-kind="lesson" href="./films/lesson/wall-tibialis-raise.mp4" aria-label="播放靠墙抬脚尖，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/wall-tibialis-raise.mp4" aria-label="播放靠墙抬脚尖，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手"><img src="./posters/v23/knee-push-up.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/knee-push-up" aria-label="进入跪姿俯卧撑单练"><h2>跪姿俯卧撑</h2><span aria-hidden="true">›</span></a><p><b>18</b>胸部和上臂后侧</p><div class="filmLinks" data-move="knee-push-up" data-title="跪姿俯卧撑"><a data-kind="lesson" href="./films/lesson/knee-push-up.mp4" aria-label="播放跪姿俯卧撑，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/knee-push-up.mp4" aria-label="播放跪姿俯卧撑，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="徒手空手"><img src="./posters/v23/crunches.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/crunches" aria-label="进入仰卧卷腹单练"><h2>仰卧卷腹</h2><span aria-hidden="true">›</span></a><p><b>19</b>腹部</p><div class="filmLinks" data-move="crunches" data-title="仰卧卷腹"><a data-kind="lesson" href="./films/lesson/crunches.mp4" aria-label="播放仰卧卷腹，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/crunches.mp4" aria-label="播放仰卧卷腹，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/dumbbell-floor-press.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/dumbbell-floor-press" aria-label="进入哑铃地板卧推单练"><h2>哑铃地板卧推</h2><span aria-hidden="true">›</span></a><p><b>20</b>胸部和上臂后侧</p><div class="filmLinks" data-move="dumbbell-floor-press" data-title="哑铃地板卧推"><a data-kind="lesson" href="./films/lesson/dumbbell-floor-press.mp4" aria-label="播放哑铃地板卧推，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/dumbbell-floor-press.mp4" aria-label="播放哑铃地板卧推，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/biceps-curl.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/biceps-curl" aria-label="进入掌心向上弯举单练"><h2>掌心向上弯举</h2><span aria-hidden="true">›</span></a><p><b>21</b>上臂前侧</p><div class="filmLinks" data-move="biceps-curl" data-title="掌心向上弯举"><a data-kind="lesson" href="./films/lesson/biceps-curl.mp4" aria-label="播放掌心向上弯举，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/biceps-curl.mp4" aria-label="播放掌心向上弯举，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/dumbbell-romanian-deadlift.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/dumbbell-romanian-deadlift" aria-label="进入哑铃罗马尼亚硬拉单练"><h2>哑铃罗马尼亚硬拉</h2><span aria-hidden="true">›</span></a><p><b>22</b>臀部和大腿后侧</p><div class="filmLinks" data-move="dumbbell-romanian-deadlift" data-title="哑铃罗马尼亚硬拉"><a data-kind="lesson" href="./films/lesson/dumbbell-romanian-deadlift.mp4" aria-label="播放哑铃罗马尼亚硬拉，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/dumbbell-romanian-deadlift.mp4" aria-label="播放哑铃罗马尼亚硬拉，跟练20秒">跟练<small>20秒</small></a></div></div></article>
+<article data-key="哑铃"><img src="./posters/v23/sumo-squat.webp" width="536" height="536" alt="" decoding="async" loading="lazy"><div class="info"><a class="more" href="./#action/sumo-squat" aria-label="进入宽站距深蹲单练"><h2>宽站距深蹲</h2><span aria-hidden="true">›</span></a><p><b>23</b>臀部和大腿内侧</p><div class="filmLinks" data-move="sumo-squat" data-title="宽站距深蹲"><a data-kind="lesson" href="./films/lesson/sumo-squat.mp4" aria-label="播放宽站距深蹲，教学70秒">教学<small>70秒</small></a><a data-kind="practice" href="./films/practice/sumo-squat.mp4" aria-label="播放宽站距深蹲，跟练20秒">跟练<small>20秒</small></a></div></div></article></div>
+<div id="empty" hidden><p>没有匹配的动作</p><button type="button">显示全部动作</button></div>
+<footer>点动作名进入单练，按实际完成次数记录。<br>视频按需联网播放，不开启相机。</footer>
+</main>
+<script>
+const search=document.querySelector('input')
+const cards=[...document.querySelectorAll('article')]
+function filter(){
+ const word=search.value.replace(/\s/g,'').toLowerCase()
+ let total=0
+ for(const item of cards){
+  item.hidden=!(item.textContent+item.dataset.key).replace(/\s/g,'').toLowerCase().includes(word)
+  if(!item.hidden)total++
+ }
+ document.getElementById('count').textContent=total+' 个动作'
+ document.getElementById('empty').hidden=total!==0
+}
+search.oninput=filter
+window.addEventListener('pageshow',filter)
+document.querySelector('#empty button').onclick=()=>{search.value='';filter();search.focus()}
+</script>
+<script type="module">
+import {connectFilms} from './films.mjs'
+connectFilms()
+</script>
+</html>

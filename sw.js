@@ -1,17 +1,19 @@
 // Bump alongside the entry page's move-shell meta tag for every release.
-const version='move-shell-20261224-21'
+const version='move-shell-20261229-22'
 const scope=self.registration.scope
 const prefix='move-shell:'+scope+':'
 const sizes={
- '':24367,
- 'raise.mjs':24354,
+ '':26050,
+ 'raise.mjs':25001,
  'row-lesson.mjs':5777,
  'row-lesson.css':1593,
- 'demo3d.mjs':506,
- 'view3d.mjs':6648,
+ 'demo3d.mjs':510,
+ 'view3d.mjs':6328,
  'pose3d.mjs':7230,
- 'trainer.mjs':17241,
- 'avatar/face.webp':194392,
+ 'trainer.mjs':14947,
+ 'films.mjs':3597,
+ 'films.css':3019,
+ 'videos.html':22121,
  'vendor/three.module.min.js':365552,
  'vendor/three.core.min.js':385386,
  'row-player.css':2687,
@@ -36,46 +38,47 @@ const sizes={
  'vendor/vision_wasm_internal.js':345233,
  'vendor/vision_wasm_module_internal.js':345266,
  'core/routine.mjs':11801,
- 'routine-ui.mjs':10492,
+ 'routine-ui.mjs':10546,
  'core/illustrated.mjs':18267,
  'core/program.mjs':5300,
  'program-ui.mjs':3806,
- 'posters/bent-over-row.webp':13396,
- 'posters/reverse-fly.webp':17220,
- 'posters/lateral-raise.webp':12502,
- 'posters/front-raise.webp':12168,
- 'posters/hammer-curl.webp':12134,
- 'posters/goblet-squat.webp':12420,
- 'posters/glute-bridge.webp':18842,
- 'posters/calf-raise.webp':11016,
- 'posters/dumbbell-shrug.webp':12576,
- 'posters/shoulder-blade-squeezes.webp':12458,
- 'posters/bodyweight-good-mornings.webp':11562,
- 'posters/wall-slides.webp':11294,
- 'posters/wall-push-up.webp':11520,
- 'posters/prone-w-raise.webp':20466,
- 'posters/cat-cow.webp':18980,
- 'posters/arm-crossovers.webp':11718,
- 'posters/wall-tibialis-raise.webp':11098,
- 'posters/knee-push-up.webp':14746,
- 'posters/crunches.webp':19370,
- 'posters/dumbbell-floor-press.webp':18050,
- 'posters/biceps-curl.webp':12090,
- 'posters/dumbbell-romanian-deadlift.webp':11878,
- 'posters/sumo-squat.webp':13100
+ 'posters/v23/bent-over-row.webp':6366,
+ 'posters/v23/reverse-fly.webp':7692,
+ 'posters/v23/lateral-raise.webp':7020,
+ 'posters/v23/front-raise.webp':7202,
+ 'posters/v23/hammer-curl.webp':6966,
+ 'posters/v23/goblet-squat.webp':7562,
+ 'posters/v23/glute-bridge.webp':6086,
+ 'posters/v23/calf-raise.webp':7010,
+ 'posters/v23/dumbbell-shrug.webp':7450,
+ 'posters/v23/shoulder-blade-squeezes.webp':6968,
+ 'posters/v23/bodyweight-good-mornings.webp':6308,
+ 'posters/v23/wall-slides.webp':7140,
+ 'posters/v23/wall-push-up.webp':6956,
+ 'posters/v23/prone-w-raise.webp':7688,
+ 'posters/v23/cat-cow.webp':7172,
+ 'posters/v23/arm-crossovers.webp':7038,
+ 'posters/v23/wall-tibialis-raise.webp':6576,
+ 'posters/v23/knee-push-up.webp':6620,
+ 'posters/v23/crunches.webp':6622,
+ 'posters/v23/dumbbell-floor-press.webp':8048,
+ 'posters/v23/biceps-curl.webp':7238,
+ 'posters/v23/dumbbell-romanian-deadlift.webp':6926,
+ 'posters/v23/sumo-squat.webp':7584
 }
 const files=Object.keys(sizes)
 async function valid(path,res){
  if(!res||res.status!==200||res.redirected)return false
  const type=res.headers.get('content-type')||''
- if(path&&/text\/html/i.test(type))return false
+ const html=!path||path==='videos.html'
+ if(html!==/^text\/html(?:;|$)/i.test(type))return false
  if(/\.m?js$/.test(path)&&!/(java|ecma)script/i.test(type))return false
  if(path.endsWith('.css')&&!/^text\/css(?:;|$)/i.test(type))return false
  const bytes=await res.arrayBuffer()
  const length=res.headers.get('content-length')
  if(bytes.byteLength!==sizes[path])return false
  if(length&&!res.headers.has('content-encoding')&&bytes.byteLength!==Number(length))return false
- if(!path)return new TextDecoder().decode(bytes).includes('name="move-shell" content="'+version+'"')
+ if(html)return new TextDecoder().decode(bytes).includes('name="move-shell" content="'+version+'"')
  return true
 }
 const pending=new Map()

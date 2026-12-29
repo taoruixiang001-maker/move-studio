@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="move-shell" content="move-shell-20261224-21">
+<meta name="move-shell" content="move-shell-20261229-22">
 <meta name="theme-color" content="#101715">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./move-180.png">
@@ -124,19 +124,42 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 </style>
 <link rel="stylesheet" href="./row-lesson.css">
 <link rel="stylesheet" href="./row-player.css">
+<link rel="stylesheet" href="./films.css">
+<style>
+#videoShelf{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;background:#ecf3ed;border-radius:18px;padding:12px 16px 12px 11px;margin:12px 0}
+#videoShelf span{flex:1;min-width:0;color:#123b33}
+#videoShelf b{font-size:18px}
+#videoShelf small{display:block;color:#40675d;font-size:13px;margin-top:4px}
+#videoShelf i{font:24px/1.2 Arial;color:#105a4c}
+#videoShelf img{width:22%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#e8edf0}
+#videoShelf:focus-visible{outline:3px solid var(--lime)}
+#openRow img,#order img,.card img,.plan img{background:#edf1f4}
+#learnFilms{margin:8px 0 5px}
+#learnFilms .filmLinks{margin-bottom:5px}
+#learnFilms>small{font-size:13px;display:block}
+#order li>div{min-width:0;flex:1}
+#order .filmLinks{gap:6px;margin-top:8px}
+#order .filmLinks a{font-size:14px;gap:4px}
+#order .filmLinks small{color:inherit;font-size:12px}
+body.rowMode #learn #originalDemo{grid-row:4}
+body.rowMode #learn #hearSetup,body.rowMode #learn #guide{grid-row:5}
+body.rowMode #learn #learnFilms{grid-row:2}
+@media(max-width:365px){#order li{gap:7px}#order img{width:22%}#order .filmLinks a{font-size:13px;padding:0 2px}#videoShelf{padding-right:11px;gap:9px}#videoShelf b{font-size:16px}}
+</style>
 <header><strong>/// MOVE 体验</strong><span id="beta">测试版</span><button hidden id="back">‹ 首页</button><button id="historyBtn">训练记录</button><button hidden id="voice" aria-pressed="true">语音 开</button></header>
 <nav hidden><span>01 示范</span><span>02 空手</span><span>03 跟练</span><span>04 体感</span></nav>
 <p id="planProgress" hidden></p><p id="stepFocus" hidden></p><p id="planWarning" class="danger" role="status" hidden>本机进度读写失败，重开时可能无法继续上次练习。</p>
 <p id="pathWarning" class="danger" role="alert" hidden></p>
 <main>
 <section id="home">
+<a id="videoShelf" href="./videos.html"><img src="./posters/v23/lateral-raise.webp" alt=""><span><b>无声动作库 · 23 个动作</b><small>70 秒教学　20 秒跟练 · 免相机</small></span><i aria-hidden="true">›</i></a>
 <div class="panel" id="pathCard">
 <div class="spread"><small>零基础 · 肩背学习路径</small><small id="pathProgress"></small></div>
 <div id="pathMeter" aria-hidden="true"></div>
 <h1 id="pathName"></h1><p id="pathCurrent"></p>
 <div class="row"><button id="openLesson" class="primary"></button><button id="openPath">全部课程</button></div>
 </div>
-<button id="openRow"><img src="./posters/bent-over-row.webp" alt=""><span>学俯身哑铃划船<small>看 3D 发力示范，空手试做 2 次</small></span><b aria-hidden="true">›</b></button>
+<button id="openRow"><img src="./posters/v23/bent-over-row.webp" alt=""><span>学俯身哑铃划船<small>看 3D 发力示范，空手试做 2 次</small></span><b aria-hidden="true">›</b></button>
 <p class="muted">也可选一节组合课，或在动作库单练。7 个动作可选相机计数，所有动作都能不开相机跟练。</p>
 <div class="spread"><h2>组合课</h2><small id="planCount" role="status"></small></div>
 <div id="groups" role="group" aria-label="按部位选课"></div>
@@ -149,7 +172,8 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 <input hidden type="file" id="poseFile">
 </div>
 </div>
-<div class="spread"><h2>动作库</h2><small><span id="actionCount"></span> · 3D 示范</small></div>
+<small>离线包包含节奏课与相机模型。无声视频按需联网播放。</small>
+<div class="spread"><h2>单项训练</h2><small><span id="actionCount"></span> · <a href="./videos.html">看无声视频</a></small></div>
 <input id="searchAction" type="search" aria-label="搜索动作或部位" placeholder="搜动作、部位或器械，如肩、徒手、哑铃">
 <p id="noActions" hidden class="muted">没有匹配的动作，试试其他关键词。</p>
 <div id="catalog"></div>
@@ -190,6 +214,7 @@ header strong{font:italic 900 23px/1 Arial,sans-serif;letter-spacing:-1px;white-
 </section>
 <section hidden id="learn">
 <div class="spread"><h1 id="name"></h1><span class="pill" id="target"></span><button id="rowSwitch" hidden aria-pressed="false" aria-controls="originalDemo">看分步示范</button></div>
+<div id="learnFilms"></div>
 <div id="rowLesson" hidden></div>
 <button id="hearSetup" hidden>听机位提示</button><p id="guide" class="muted"></p><div id="originalDemo"><figure>
 <canvas id="demo" role="img"></canvas><img id="still" alt="" hidden>

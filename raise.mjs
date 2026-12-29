@@ -1,3 +1,4 @@
+import {filmLinks,connectFilms} from './films.mjs'
 import {paint,poster} from './demo3d.mjs'
 import {mountRowLesson} from './row-lesson.mjs'
 import {drawRowGuide} from './row-overlay.mjs'
@@ -96,13 +97,26 @@ function switchDemo(single){
 $('rowSwitch').onclick=()=>switchDemo(!$('rowLesson').hidden)
 $('historyBtn').addEventListener?.('click',()=>{stopLesson?.pause();stopDemo()})
 $('openRow').onclick=()=>choose(catalog.find(item=>item.id==='bent-over-row'))
+connectFilms(()=>{
+ // A pending model load must not launch a camera trial behind the film.
+ if(mode==='learn'){token++;$('load').hidden=true}
+ stopLesson?.pause()
+ stopDemo()
+ window.speechSynthesis?.cancel()
+})
 function openHash(){
- if(mode==='home'&&['#row','#coach'].includes(window.location?.hash)&&!$('journal').open)$('openRow').onclick()
+ if(mode!=='home'||$('journal').open)return
+ const hash=window.location?.hash
+ if(['#row','#coach'].includes(hash))return $('openRow').onclick()
+ const item=catalog.find(a=>'#action/'+a.id===hash)
+ if(item)choose(item)
 }
 window.addEventListener('hashchange',openHash)
 function choose(item){
  clearLesson()
  action=item
+ const cue=item.bodyweightOnly&&item.dumbbells?'本步只练空手，视频中的哑铃只作示范。':'看视频不计次，试做请用下方训练按钮。'
+ $('learnFilms').innerHTML=filmLinks(item)+'<small>'+cue+'</small>'
  txt('name',item.name);txt('target',item.target)
  $('hearSetup').hidden=!item.view||!voiceAvailable
  $('hearSetup').onclick=()=>{stopLesson?.pause();stopDemo();speak(item.setup+item.limit)}
@@ -136,7 +150,7 @@ function clearLesson(){
 }
 function home(){
  clearLesson()
- if(['#row','#coach'].includes(window.location?.hash))window.history.replaceState(null,'',window.location.pathname+window.location.search)
+ if(['#row','#coach'].includes(window.location?.hash)||window.location?.hash?.startsWith('#action/'))window.history.replaceState(null,'',window.location.pathname+window.location.search)
  page('home')
 }
 $('back').onclick=()=>{

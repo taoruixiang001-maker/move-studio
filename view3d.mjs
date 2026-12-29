@@ -101,18 +101,10 @@ function studio(){
  const pool=shadow(1,2,.23)
  const contacts=Array.from({length:10},()=>shadow(.30,1,.48))
  const frames=new Map()
- // Draw again if a face texture arrives after a still or paused frame.
- let pending=new Map()
- Promise.resolve(trainer.ready).then(()=>{
-  const queued=pending
-  pending=null
-  for(const [canvas,args] of queued)if(canvas.isConnected)draw(canvas,...args)
- },()=>{pending=null})
  function draw(canvas,id,u,variant,yaw){
   if(renderer.getContext().isContextLost())return false
   const w=canvas.width,h=canvas.height
   if(!w||!h||!Object.hasOwn(angles,id))return false
-  pending?.set(canvas,[id,u,variant,yaw])
   if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false)
   const key=id+':'+variant+':'+yaw
   if(!frames.has(key)){

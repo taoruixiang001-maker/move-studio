@@ -283,31 +283,13 @@ function hands(hand,m,s) {
 }
 
 function face(head,m) {
-  const faceMesh=loft(head,'Face',m.skin.clone(),[
+  loft(head,'Face',m.skin,[
     [-.013,0,0,.059],[-.009,.022,.031,.047],[.002,.037,.049,.033],[.017,.05,.064,.02],
     [.036,.061,.075,.01],[.055,.069,.082,.004],[.071,.072,.086,.002],[.087,.073,.087,0],
     [.103,.074,.091,-.002],[.123,.075,.09,-.005],[.145,.071,.079,-.007],
     [.163,.061,.069,-.009],[.18,.04,.049,-.008],[.19,0,0,-.009]
-  ],{steps:6,sides:96,shape(p,a,b){
-    if(b<=0) return
-    const {x,y}=p
-    p.z+=.014*bell(x/.011,(y-.051)/.011)+.009*bell(x/.01,(y-.069)/.026)
-      +.005*bell(x/.023,(y-.033)/.016)+.005*bell((abs(x)-.036)/.022,(y-.059)/.015)
-      -.004*bell((abs(x)-.028)/.017,(y-.081)/.01)+.006*bell((abs(x)-.037)/.022,(y-.082)/.05)
-  }})
-  const detail=new T.Group()
-  head.add(detail)
-  for(const s of [-1,1]) {
-    oval(head,'Ear',m.skin,.072*s,.063,.002,.012,.022,.012)
-    oval(head,'Concha',m.rose,.079*s,.065,.008,.005,.013,.006)
-    oval(detail,'Eye',m.white,s*.029,.081,.081,.014,.005,.004).rotation.y=.39*s
-    oval(detail,'Iris',m.hair,s*.029,.081,.084,.005,.005,.002)
-    oval(detail,'Glint',m.white,s*.029+.001,.083,.086,.0012,.0012,.0012,8)
-    sweep(detail,'Upper lash',m.hair,[[s*.014,.079,.088],[s*.028,.086,.086],[s*.045,.083,.076]],t=>.0014*sin(PI*t)**.4)
-    sweep(detail,'Brow',m.brow,[[s*.014,.096,.089],[s*.034,.1,.084],[s*.051,.096,.071]],t=>.0025*sin(PI*t)**.5)
-  }
-  sweep(detail,'Smile',m.rose,[[-.023,.035,.085],[0,.029,.09],[.023,.035,.085]],t=>.0036*sin(PI*t))
-  sweep(detail,'Lips',m.brow,[[-.023,.035,.085],[0,.031,.094],[.023,.035,.085]],t=>.0007*sin(PI*t)**.3)
+  ],{steps:6,sides:72})
+  for(const s of [-1,1]) oval(head,'Ear',m.skin,.072*s,.063,.002,.012,.022,.012)
   loft(head,'Hair',m.hair,[
     [.012,.029,.023,-.033],[.017,.043,.041,-.032],[.036,.065,.063,-.027],[.069,.08,.085,-.017],
     [.122,.084,.093,-.01],[.155,.076,.088,-.009],[.181,.056,.065,-.01],[.195,.032,.039,-.012],[.199,0,0,-.012]
@@ -324,29 +306,7 @@ function face(head,m) {
   }
   const tie=oval(head,'Scrunchie',m.trim,0,.174,-.052,.052,.011,.053)
   tie.rotation.x=-.84
-  for(const s of [-1,1]) for(let i=0;i<5;i++) {
-    sweep(head,'Fringe',i===2?m.brow:m.hair,[[-s*.007,.14+i*.004,.072],[s*.032,.15+i*.004,.074-i*.002],[s*(.063+i*.002),.108,.052],[s*.068,.066,.041],[s*(.063+i*.001),.036,.043],[s*(.068+i*.001),.012,.032]],t=>(.006+i*.001)*(1-t)**1.75)
-  }
-  if(typeof document==='undefined') return Promise.resolve()
-  const uv=[], pos=faceMesh.geometry.attributes.position
-  for(let i=0;i<pos.count;i++) {
-    const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i)
-    const side=smooth(.047,.066,abs(x))
-    const u=x*(4.66-.38*side)
-    const height=.558+(y-.081)*5.18
-    const fade=smooth(.008,.047,z)
-    uv.push(.5+mix(.25*Math.sign(x),u,fade),mix(.45,clamp(height),fade))
-  }
-  faceMesh.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  return new T.TextureLoader().loadAsync(new URL('./avatar/face.webp',import.meta.url).href).then(texture=>{
-    texture.colorSpace=T.SRGBColorSpace
-    faceMesh.material.map=texture
-    faceMesh.material.color.set(0xffffff)
-    faceMesh.material.emissiveMap=texture
-    faceMesh.material.emissive.setRGB(.19,.08,.01)
-    faceMesh.material.needsUpdate=true
-    detail.visible=false
-  })
+  return Promise.resolve()
 }
 
 export function createTrainer() {
@@ -354,8 +314,8 @@ export function createTrainer() {
   root.name='MOVE'
   const {bones,rig,ids}=skeleton(root)
   const m={
-    skin:surface(0xeab08b), green:surface(0x3d5046), trim:surface(0xd5e495),
-    lock:surface(0x2f2628),hair:surface(0x251e20,{roughness:.51}),brow:surface(0x473333),rose:surface(0xb86058),
+    skin:surface(0xa7b4bf), green:surface(0x104548), trim:surface(0x99afae),
+    lock:surface(0x272132),hair:surface(0x201b28,{roughness:.51}),
     white:surface(0xf4f1ef),lace:surface(0xe1dfdc),
     rubber:surface(0x313135),metal:surface(0x747576,{metalness:.3})
   }

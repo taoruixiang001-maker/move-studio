@@ -1,6 +1,6 @@
 import {render3D} from './view3d.mjs'
 
-export const poster=id=>'./posters/'+id+'.webp'
+export const poster=id=>'./posters/v23/'+id+'.webp'
 
 export function paint(canvas,id,u,variant='normal',yaw=0){
  const scale=Math.min(2,globalThis.devicePixelRatio||1)

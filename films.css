@@ -1,0 +1,31 @@
+/* Shared between the studio lessons and the direct video library. */
+.filmLinks{display:flex;align-items:stretch;gap:8px}
+.filmLinks a,#filmBox .filmLinks button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:44px;padding:0 5px;border-radius:12px;border:0;background:#2a3c35;color:#eff9f2;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;text-decoration:none;white-space:nowrap}
+.filmLinks small,#filmBox small{font:500 13px/1.15 -apple-system,sans-serif;color:inherit;opacity:.87}
+.filmLinks a:first-child{background:#c7fa81;color:#153523}
+.filmLinks a:first-child:before{content:"";border-block:5px solid transparent;border-left:8px solid currentColor}
+.filmLinks a:active{opacity:.76}
+.filmLinks a:focus-visible,#filmBox button:focus-visible{outline:3px solid #ee7736;outline-offset:2px}
+html.watchingFilm{overflow:hidden}
+#filmBox{margin:auto;width:fit-content;max-width:96vw;padding:0;background:#f9faf7;color:#123431;border:0;border-radius:19px;max-height:96vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px);overscroll-behavior:contain;--fit:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 128px)}
+#filmBox:not([open]){display:none}
+#filmBox::backdrop{background:#06191adc}
+.filmShell{position:relative;width:min(94vw,560px,calc(54vh - 70px));width:min(94vw,560px,calc(var(--fit)*.5625));min-width:min(92vw,290px)}
+.filmTop{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:52px;padding:2px 14px;font-size:17px}
+#filmBox button{font:600 15px/1.2 -apple-system,sans-serif;cursor:pointer;min-height:44px;border:0;background:none;color:#315449;padding:0 3px;white-space:nowrap}
+#filmBox video{width:100%;height:auto;aspect-ratio:9/16;max-height:calc(96vh - 120px);max-height:var(--fit);display:block;object-fit:contain;background:#f9faf7}
+#filmBox video:fullscreen{max-height:none;object-fit:contain;width:100%;height:100%;background:#000}
+#filmBox .filmLinks{padding:9px 12px 11px}
+#filmBox .filmLinks button{background:#e4f2ed;color:#075d50}
+#filmBox .filmLinks button[aria-pressed=true]{background:#0a6255;color:white}
+.filmTrouble{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;padding:18px 10px;background:white;text-align:center}
+#filmBox .filmTrouble a,#filmBox .filmTrouble button{display:inline-flex;align-items:center;min-height:44px;margin:0 10px;color:#075d50}
+#filmBox .filmTrouble p{font-size:14px;color:#49665d;margin:5px}
+@media(orientation:landscape) and (max-height:600px){
+ .filmShell{display:grid;grid-template-columns:auto 182px;grid-template-rows:1fr 1fr;width:auto;min-width:0}
+ #filmBox video{grid-area:1/1/3/2;width:min(51vh,48vw);width:min(51dvh,48vw);max-height:91vh;max-height:91dvh}
+ .filmTop{grid-area:1/2;align-self:end;align-items:start;flex-direction:column;gap:4px}
+ .filmTop button{order:-1}
+ #filmBox .filmLinks{grid-area:2/2;align-self:start;display:grid}
+ .filmTrouble{width:50%}
+}
