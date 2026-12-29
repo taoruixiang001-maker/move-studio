@@ -96,18 +96,21 @@ function switchDemo(single){
 }
 $('rowSwitch').onclick=()=>switchDemo(!$('rowLesson').hidden)
 $('historyBtn').addEventListener?.('click',()=>{stopLesson?.pause();stopDemo()})
-$('openRow').onclick=()=>choose(catalog.find(item=>item.id==='bent-over-row'))
-connectFilms(()=>{
- // A pending model load must not launch a camera trial behind the film.
+function pauseForGuide(){
+ // Cancel pending camera requests before navigating to either guide.
  if(mode==='learn'){token++;$('load').hidden=true}
  stopLesson?.pause()
  stopDemo()
  window.speechSynthesis?.cancel()
+}
+connectFilms(pauseForGuide)
+$('learnFilms').addEventListener?.('click',e=>{
+ if(!e.defaultPrevented&&e.target.closest('.guideRow'))pauseForGuide()
 })
 function openHash(){
  if(mode!=='home'||$('journal').open)return
  const hash=window.location?.hash
- if(['#row','#coach'].includes(hash))return $('openRow').onclick()
+ if(['#row','#coach'].includes(hash))return choose(catalog.find(item=>item.id==='bent-over-row'))
  const item=catalog.find(a=>'#action/'+a.id===hash)
  if(item)choose(item)
 }
@@ -116,7 +119,8 @@ function choose(item){
  clearLesson()
  action=item
  const cue=item.bodyweightOnly&&item.dumbbells?'本步只练空手，视频中的哑铃只作示范。':'看视频不计次，试做请用下方训练按钮。'
- $('learnFilms').innerHTML=filmLinks(item)+'<small>'+cue+'</small>'
+ const lesson=rowing()&&!plans.active?'<a class="guideRow" href="./row.html?from=row">空手学划船发力 <span>进入小课 ›</span></a>':''
+ $('learnFilms').innerHTML=filmLinks(item)+lesson+'<small>'+cue+'</small>'
  txt('name',item.name);txt('target',item.target)
  $('hearSetup').hidden=!item.view||!voiceAvailable
  $('hearSetup').onclick=()=>{stopLesson?.pause();stopDemo();speak(item.setup+item.limit)}

@@ -1,10 +1,10 @@
 // Bump alongside the entry page's move-shell meta tag for every release.
-const version='move-shell-20261229-22'
+const version='move-shell-20261229-23'
 const scope=self.registration.scope
 const prefix='move-shell:'+scope+':'
 const sizes={
- '':26050,
- 'raise.mjs':25001,
+ '':26321,
+ 'raise.mjs':25259,
  'row-lesson.mjs':5777,
  'row-lesson.css':1593,
  'demo3d.mjs':510,
@@ -13,7 +13,22 @@ const sizes={
  'trainer.mjs':14947,
  'films.mjs':3597,
  'films.css':3019,
- 'videos.html':22121,
+ 'videos.html':22522,
+ 'row.html':1605,
+ 'row-coach.css':9952,
+ 'row-coach.mjs':10665,
+ 'row-motion.mjs':8549,
+ 'row-path.mjs':3420,
+ 'row-scene.mjs':5118,
+ 'row-points.mjs':2157,
+ 'row-watch.mjs':5202,
+ 'row-guide/find.webp':12244,
+ 'row-guide/back.webp':10760,
+ 'row-guide/bare.webp':11652,
+ 'row-guide/hinge.webp':8548,
+ 'row-guide/loaded.webp':12142,
+ 'row-guide/pair-curl.webp':21794,
+ 'row-guide/pair-sway.webp':21794,
  'vendor/three.module.min.js':365552,
  'vendor/three.core.min.js':385386,
  'row-player.css':2687,
@@ -70,7 +85,7 @@ const files=Object.keys(sizes)
 async function valid(path,res){
  if(!res||res.status!==200||res.redirected)return false
  const type=res.headers.get('content-type')||''
- const html=!path||path==='videos.html'
+ const html=!path||path.endsWith('.html')
  if(html!==/^text\/html(?:;|$)/i.test(type))return false
  if(/\.m?js$/.test(path)&&!/(java|ecma)script/i.test(type))return false
  if(path.endsWith('.css')&&!/^text\/css(?:;|$)/i.test(type))return false
